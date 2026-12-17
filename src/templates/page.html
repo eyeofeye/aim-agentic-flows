@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{name}} · IRIS AIM</title>{{head}}<style>{{css}}{{theme_css}}</style></head><body><div id="wrap"><div id="stage">
+<svg id="wires"><defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
+<div id="hdr"><div id="kicker"></div><div id="title"></div><div id="one"></div>
+<div id="ctl"><button id="bPrev">◀</button><button id="bPlay">❚❚ Pause</button><button id="bNext">▶</button><button id="bSpd">1×</button><a href="index.html"><button>All solutions</button></a></div>
+<div id="dots"></div><div id="stepbox"><div id="stepno"></div><div id="steptitle"></div><div id="stepcap"></div></div></div>
+<div id="console"><h4>AGENT LOG</h4><div id="log" class="mono"></div></div>
+<div id="side"><h4>THIS RUN</h4><div id="kpis">
+<div class="kpi"><b id="k1">0</b><span>sources read</span></div><div class="kpi"><b id="k2" style="color:var(--ai)">0</b><span>agents run</span></div>
+<div class="kpi"><b id="k3" style="color:var(--app)">0</b><span>human decisions</span></div><div class="kpi"><b id="k4" style="color:{{mcol}}">0</b><span>machine writes{{mnote}}</span></div></div>
+<div id="rules"></div></div>
+<div id="gate"></div>
+<div id="foot">IRIS AIM · Example values from the AIM demo, not measured results · Stack is an IRIS recommendation · Space = pause, arrows = step</div>
+</div></div><script>const CFG={{cfg}};{{js}}</script></body></html>

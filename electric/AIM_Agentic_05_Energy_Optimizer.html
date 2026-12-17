@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy Optimizer · IRIS AIM</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"><style>:root{--bg:#0a1838;--panel:#0f2350;--panel2:#12295a;--line:#3f62a8;--fg:#fff;--muted:#b7c6e6;--dim:#7d8fb8;
+--ot:#ffb454;--edge:#3ee0b8;--data:#4fc3ff;--ai:#b48cff;--app:#3ccf7f;--llm:#f6c945;--pe:#ff9f43;--ie:#ff7ac6;--red:#ff6b6b;--loop:#9fd0ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#060f26;color:var(--fg);font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;overflow:hidden}
+#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1680px;height:960px;background:radial-gradient(1200px 700px at 60% 30%,#11285c 0%,#0a1838 60%,#081430 100%);transform-origin:center center;flex:none;border-radius:6px;overflow:hidden}
+.mono{font-family:"IBM Plex Mono",Menlo,Consolas,monospace}
+#hdr{position:absolute;left:28px;top:18px;right:28px;height:110px}
+#kicker{font-size:13px;letter-spacing:2px;color:var(--edge);font-weight:700}
+#title{font-size:34px;font-weight:700;margin-top:4px}
+#one{font-size:14px;color:var(--muted);margin-top:4px;max-width:860px;line-height:1.4}
+#ctl{position:absolute;right:0;top:0;display:flex;gap:8px;align-items:center}
+#ctl button{background:#12295a;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:600 13px inherit;cursor:pointer}
+#ctl button:hover{border-color:var(--edge)}#ctl button.on{background:var(--edge);color:#0a1838;border-color:var(--edge)}
+#dots{position:absolute;right:0;top:44px;display:flex;gap:6px}
+.dot{width:26px;height:8px;border-radius:4px;background:#1d3670;cursor:pointer;transition:background .3s}
+.dot.done{background:#3f62a8}.dot.cur{background:var(--edge)}
+#stepbox{position:absolute;right:0;top:60px;width:740px;text-align:right}
+#stepno{font-size:12px;color:var(--dim);letter-spacing:1.5px}
+#steptitle{font-size:20px;font-weight:700;margin-top:2px}
+#stepcap{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone{position:absolute;top:150px;font-size:11px;letter-spacing:1.5px;font-weight:700}
+.zone span{display:block;font-weight:400;letter-spacing:0;color:var(--dim);font-size:11px;margin-top:1px}
+.zoneframe{position:absolute;top:144px;height:606px;border:1px dashed #22407e;border-radius:12px;opacity:.55}
+svg#wires{position:absolute;left:0;top:0;pointer-events:none}
+.node{position:absolute;background:var(--panel);border:1.4px solid var(--c);border-radius:10px;padding:7px 10px 6px 13px;transition:box-shadow .35s,transform .35s,opacity .35s,background .35s;opacity:.55;overflow:hidden}
+.node:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--c)}
+.node .t{font-size:13.2px;font-weight:600;line-height:1.2;padding-right:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .d{font-size:11px;color:var(--muted);line-height:1.3;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.node.on{opacity:1;box-shadow:0 0 0 2px var(--c),0 0 26px -2px var(--c);transform:scale(1.025);background:#14306a;z-index:3}
+.node.seen{opacity:.85}
+.badges{position:absolute;right:7px;top:6px;display:flex;gap:4px}
+.bd{font:700 9.5px "IBM Plex Mono",monospace;color:#0a1838;border-radius:8px;padding:2px 6px;background:var(--b)}
+.node.agent .d{-webkit-line-clamp:1}
+.node.agent .badges{top:auto;right:auto;left:13px;bottom:6px}
+.status{position:absolute;right:8px;bottom:6px;font:600 10px "IBM Plex Mono",monospace;color:var(--c);opacity:0;transition:opacity .3s}
+.node.on .status,.node.seen .status{opacity:1}
+.node.machine{border-width:2px}
+.node.machine .t:after{content:" ⚡ machine write";color:var(--red);font-size:11px}
+.pulse{position:absolute;inset:-2px;border-radius:12px;border:2px solid var(--c);opacity:0;pointer-events:none}
+.node.on .pulse{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+#console{position:absolute;left:28px;top:766px;width:1000px;height:172px;background:#071331;border:1px solid #22407e;border-radius:12px;padding:10px 14px;overflow:hidden}
+#console h4,#side h4{margin:0 0 6px;font-size:11px;letter-spacing:1.5px;color:var(--dim);font-weight:700}
+#log{font-size:12.6px;line-height:1.55}
+#log .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log .ts{color:var(--dim)}#log .who{font-weight:700}
+#log .ln.old{opacity:.45}
+.cursor{display:inline-block;width:7px;height:13px;background:var(--edge);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#side{position:absolute;left:1046px;top:766px;width:606px;height:176px;background:#071331;border:1px solid #22407e;border-radius:12px;padding:10px 14px}
+#kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#0f2350;border-radius:9px;padding:8px 10px}
+.kpi b{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.kpi span{font-size:11px;color:var(--muted)}
+#rules{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.5}
+#rules em{font-style:normal;color:var(--fg);font-weight:600}
+#gate{position:absolute;width:356px;background:#0c1f4a;border:2px solid var(--app);border-radius:14px;padding:14px 16px;box-shadow:0 18px 60px #000a,0 0 30px -6px var(--app);opacity:0;transform:translateY(10px) scale(.96);transition:all .35s;z-index:10;pointer-events:none}
+#gate.show{opacity:1;transform:none}
+#gate .k{font:700 11px "IBM Plex Mono",monospace;letter-spacing:1.5px;color:var(--app)}
+#gate .q{font-size:17px;font-weight:700;margin:6px 0 4px}
+#gate .n{font-size:12px;color:var(--muted)}
+#gate .opts{display:flex;gap:8px;margin-top:12px}
+#gate .opt{flex:1;text-align:center;padding:7px 0;border-radius:8px;border:1px solid var(--line);font-size:13px;font-weight:600;transition:all .25s}
+#gate .opt.pick{background:var(--app);color:#0a1838;border-color:var(--app);transform:scale(1.05)}
+#gate .stamp{margin-top:10px;font:700 12px "IBM Plex Mono",monospace;color:var(--app);opacity:0;transition:opacity .3s}
+#gate .stamp.show{opacity:1}
+#foot{position:absolute;left:28px;bottom:6px;font-size:10.5px;color:var(--dim)}
+#clock{font:700 13px "IBM Plex Mono",monospace;color:var(--edge);margin-left:8px}
+body.embed{background:transparent}body.embed #stage{height:620px;background:transparent}
+body.embed #stage>*{translate:0 -136px}
+body.embed #hdr,body.embed #console,body.embed #side,body.embed #foot{display:none}
+:root{--bg:#070b16;--panel:#0e1a2a;--panel2:#0c1524;--line:#1c2a40;--fg:#e2ebfa;--muted:#94a3b8;--dim:#64748b;
+--ot:#f59e0b;--edge:#22d3ee;--data:#60a5fa;--ai:#a78bfa;--app:#34d399;--llm:#fde047;--pe:#fb923c;--ie:#f472b6;--red:#f87171;--loop:#93c5fd}
+html,body{background:#05080f;font-family:"IBM Plex Sans Thai","IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+#stage{background:radial-gradient(1100px 650px at 50% 18%,#0d1a2e 0%,#070b16 65%,#05080f 100%)}
+#title,#steptitle,.kpi b{font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;letter-spacing:-.3px}
+#title:before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:#facc15;margin-right:12px;vertical-align:6px;box-shadow:0 0 14px #facc15}
+.zoneframe{border:1px solid #142135;opacity:1;background:rgba(9,15,28,.45)}
+.node{background:rgba(14,26,42,.94);border:1px solid #1c2a40;border-radius:12px;padding-left:11px}
+.node:before{display:none}
+.node .t:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:2px;box-shadow:0 0 8px var(--c)}
+.node.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,#0e1a2a),#0e1a2a 75%);border-color:color-mix(in srgb,var(--c) 60%,#1c2a40);box-shadow:inset 3px 0 0 var(--c),0 0 26px -6px var(--c)}
+.node.machine{border-color:color-mix(in srgb,var(--red) 55%,#1c2a40)}
+.bd{border-radius:999px;background:color-mix(in srgb,var(--b) 18%,transparent);color:var(--b);border:1px solid color-mix(in srgb,var(--b) 40%,transparent)}
+#console,#side{background:#0c1524;border-color:#1c2a40}
+.kpi{background:#0e1a2a;border:1px solid #1c2a40;border-radius:12px}
+.kpi b{font-size:30px}
+#ctl button{background:#0e1a2a;border-color:#1c2a40;border-radius:10px}
+.dot{background:#16233a}.dot.done{background:#2b4a6e}.dot.cur{background:#facc15;box-shadow:0 0 10px #facc15}
+#gate{background:#0c1524;border-radius:14px}
+</style></head><body><div id="wrap"><div id="stage">
+<svg id="wires"><defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
+<div id="hdr"><div id="kicker"></div><div id="title"></div><div id="one"></div>
+<div id="ctl"><button id="bPrev">◀</button><button id="bPlay">❚❚ Pause</button><button id="bNext">▶</button><button id="bSpd">1×</button><a href="index.html"><button>All solutions</button></a></div>
+<div id="dots"></div><div id="stepbox"><div id="stepno"></div><div id="steptitle"></div><div id="stepcap"></div></div></div>
+<div id="console"><h4>AGENT LOG</h4><div id="log" class="mono"></div></div>
+<div id="side"><h4>THIS RUN</h4><div id="kpis">
+<div class="kpi"><b id="k1">0</b><span>sources read</span></div><div class="kpi"><b id="k2" style="color:var(--ai)">0</b><span>agents run</span></div>
+<div class="kpi"><b id="k3" style="color:var(--app)">0</b><span>human decisions</span></div><div class="kpi"><b id="k4" style="color:#22d3ee">0</b><span>machine writes</span></div></div>
+<div id="rules"></div></div>
+<div id="gate"></div>
+<div id="foot">IRIS AIM · Example values from the AIM demo, not measured results · Stack is an IRIS recommendation · Space = pause, arrows = step</div>
+</div></div><script>const CFG={"id":"energy","no":"05","name":"Energy Optimizer","pillar":"Smart Energy","one":"Modbus sub-metering through the edge gateway, a kWh-vs-output baseline, and schedules the energy engineer applies by hand.","run":"Daily energy run","machine":false,"writeback":"No write to the BMS. The energy engineer applies approved schedules and setpoints; the system checks results for 7 days.","cadence":"Meters every 1 to 15 min; daily alerts; monthly energy review","data":"Internal. Tariff and cost: confidential.","nodes":[{"id":"s0","kind":"ot","t":"Sub-meters / power meters","d":"12 sub-meters on 5 systems (air, chillers, boiler, lines, light); Factory…","x":28,"y":231,"w":236,"h":86},{"id":"s1","kind":"ot","t":"Utility controls / BMS","d":"Compressor, chiller, boiler setpoints · BACnet / Modbus read-only","x":28,"y":327,"w":236,"h":86},{"id":"s2","kind":"ot","t":"Production output","d":"Hourly good output by product · MES / ERP export or Plant Copilot","x":28,"y":423,"w":236,"h":86},{"id":"s3","kind":"ot","t":"Power bills + tariff","d":"PEA TOU (22-33 kV), Ft, demand charge, power factor · PDF / Excel upload","x":28,"y":519,"w":236,"h":86},{"id":"s4","kind":"ot","t":"Steam and fuel meters","d":"If metered · Modbus / 4-20 mA","x":28,"y":615,"w":236,"h":86},{"id":"e0","kind":"edge","t":"IRIS edge gateway","d":"Modbus RTU/TCP poller (1 to 15 min), BACnet read; 7-day buffer; outbound-only push.","x":290,"y":375,"w":214,"h":86},{"id":"e1","kind":"edge","t":"Bill / file intake","d":"Upload; bill fields read by LLM extraction then human check.","x":290,"y":471,"w":214,"h":86},{"id":"ing","kind":"data","t":"Ingest API","d":"mTLS from edge, idempotent upserts, raw landing","x":530,"y":279,"w":214,"h":86},{"id":"dq","kind":"agent0","t":"Data-quality agent","d":"Completeness, duplicates, units; odd values to a person","x":530,"y":375,"w":214,"h":86},{"id":"ssot","kind":"data","t":"SSOT · Energy dataset","d":"kWh x output x hour, tariff periods · RLS per factory","x":530,"y":471,"w":214,"h":86},{"id":"reg","kind":"loop","t":"Model registry + learning loop","d":"Outcome on every row; retrain needs sign-off","x":530,"y":567,"w":214,"h":86},{"id":"orch","kind":"orch","t":"AIM orchestrator","d":"Runs the job, calls agents in order, logs every step","x":770,"y":188,"w":262,"h":86},{"id":"a0","kind":"agent","tier":"1","tl":"Analyse","gate":"IE","t":"kWh baseline vs output","d":"Regression baseline (IPMVP-style M&V) per system","x":770,"y":282,"w":262,"h":86},{"id":"a1","kind":"agent","tier":"1","tl":"Analyse","gate":"","t":"Idle, leak, overuse alerts","d":"Residual vs baseline, off-shift load rules (e.g. compressor idle…","x":770,"y":376,"w":262,"h":86},{"id":"a2","kind":"agent","tier":"1","tl":"Analyse","gate":"","t":"Peak demand forecast","d":"15-min demand forecast against the demand charge","x":770,"y":470,"w":262,"h":86},{"id":"a3","kind":"agent","tier":"2","tl":"Explain","gate":"","t":"Savings explained in baht","d":"LLM over computed savings, cites meters","x":770,"y":564,"w":262,"h":86},{"id":"a4","kind":"agent","tier":"3","tl":"Recommend","gate":"PE","t":"Run schedules","d":"Optimiser within pressure / temperature / start-up limits; TOU load…","x":770,"y":658,"w":262,"h":86},{"id":"lim","kind":"guard","t":"Limits guard","d":"Signed by PE: Pressure, minimum temperature and start-up rules that protect…","x":1058,"y":279,"w":214,"h":86},{"id":"llm","kind":"llm","t":"LLM gateway","d":"Masks confidential + personal fields; Bedrock or local Typhoon","x":1058,"y":375,"w":214,"h":86},{"id":"pe","kind":"pe","t":"Process engineer","d":"Signs the limits table","x":1058,"y":471,"w":214,"h":86},{"id":"ie","kind":"ie","t":"IE expert","d":"Validates models, losses and routines","x":1058,"y":567,"w":214,"h":86},{"id":"owner","kind":"owner","t":"Energy engineer","d":"Approves schedules","x":1298,"y":188,"w":354,"h":86},{"id":"p0","kind":"app","t":"Energy workbench","d":"Load by system, SEC","x":1298,"y":282,"w":354,"h":86},{"id":"p1","kind":"app","t":"Schedules for approval","d":"Energy engineer approves","x":1298,"y":376,"w":354,"h":86},{"id":"p2","kind":"app","t":"7-day result check","d":"Before vs after","x":1298,"y":470,"w":354,"h":86},{"id":"p3","kind":"app","t":"Annual report pack","d":"Designated factory, due 31 Mar","x":1298,"y":564,"w":354,"h":86},{"id":"wb","kind":"wb","t":"Engineer applies by hand","d":"No BMS write. 7-day result check follows","x":1298,"y":658,"w":354,"h":86}],"zones":[["FACTORY · SOURCES","read-only",28,236,"ot"],["FACTORY · CONNECT / EDGE","outbound only",290,214,"edge"],["CLOUD · INGEST + SSOT","Supabase per factory",530,214,"data"],["CLOUD · AI AGENTS","FastAPI workers",770,262,"agent"],["GUARDRAILS","limits, LLM, experts",1058,214,"guard"],["PEOPLE + ACTION","human decides",1298,354,"app"]],"steps":[{"clock":"00:00","title":"Sub-meters polled","cap":"12 sub-meters on 5 systems via Modbus through the edge gateway.","flows":[["s0","e0"],["s1","e0"],["s4","e0"],["e0","ing"]],"act":[],"log":[["Edge gateway","Modbus RTU/TCP poll every 1 to 15 min: air, chillers, boiler, lines, light"],["Edge gateway","BMS setpoints read only; 7-day buffer; outbound push"]],"gate":null,"dur":4300},{"clock":"00:05","title":"Output and bills","cap":"Good output per hour, PEA TOU tariff and bills.","flows":[["s2","e1"],["s3","e1"],["e1","ing"]],"act":[],"log":[["Bill intake","Power bill fields read by LLM extraction, then checked by a person"],["Bill intake","Tariff: PEA TOU 22-33 kV, Ft, demand charge, power factor"]],"gate":null,"dur":4300},{"clock":"00:10","title":"Data-quality agent","cap":"kWh x output x hour, tagged by tariff period.","flows":[["ing","dq"],["dq","ssot"]],"act":[],"log":[["Data-quality agent","Meter gaps filled from buffer; units checked"],["Data-quality agent","Energy dataset tagged On-Peak / Off-Peak"]],"gate":null,"dur":4300},{"clock":"05:30","title":"Baseline agent","cap":"kWh vs output regression per system, IPMVP-style.","flows":[["ssot","orch"],["orch","a0"],["ie","a0"]],"act":[],"log":[["Orchestrator","Daily run: baseline > alerts > peak forecast > schedules"],["Baseline agent","kWh per good unit baseline updated per system"],["IE expert","Output normaliser validated"]],"gate":null,"dur":4300},{"clock":"05:32","title":"Waste alerts","cap":"Residual vs baseline and off-shift load rules.","flows":[["a0","a1"],["a1","p0"]],"act":[],"log":[["Alert agent","Compressor idle 02:00-05:00 drew load with no output"],["Alert agent","2 chillers running together at low load"]],"gate":null,"dur":4300},{"clock":"05:34","title":"Peak demand forecast","cap":"15-minute demand forecast against the demand charge.","flows":[["a0","a2"]],"act":[],"log":[["Peak agent","15-min demand forecast for today's On-Peak window"],["Peak agent","Risk of new demand peak flagged"]],"gate":null,"dur":4300},{"clock":"05:40","title":"Schedule agent inside signed limits","cap":"Run schedules and TOU load shifting within PE-signed pressure, temperature and start-up rules.","flows":[["a1","a4"],["a2","a4"],["pe","lim"],["lim","a4"],["a4","p1"]],"act":[],"log":[["Schedule agent","Compressor off-shift schedule + chiller staging proposed"],["Limits guard","Minimum pressure, minimum temperature, start-up rules: all passed"],["Schedule agent","Load shift to Off-Peak where the plan allows"]],"gate":null,"dur":4800},{"clock":"07:00","title":"Savings explained in baht","cap":"The LLM explains computed savings and cites the meters.","flows":[["a4","a3"],["a3","llm"],["llm","p0"]],"act":[],"log":[["LLM gateway","Tariff and cost masked; routed to Claude via Bedrock"],["Explain agent","Saving per schedule in baht, each figure cites its meter"]],"gate":null,"dur":4300},{"clock":"08:00","title":"Human decision","cap":"The energy engineer approves before anything changes.","flows":[["p1","owner"]],"act":[],"log":[],"gate":{"who":"Energy engineer","ask":"Approve compressor + chiller schedule?","opts":["Approve","Revise","Reject"],"pick":0,"note":"Applied by hand, checked for 7 days"},"dur":6000},{"clock":"08:30","title":"Change made by a person","cap":"No write to the BMS. The engineer applies the schedule.","flows":[["owner","wb"]],"act":[],"log":[["Energy engineer","Schedule and setpoints applied at the controls"],["Audit log","Change logged for before / after"]],"gate":null,"dur":4300},{"clock":"Day +7","title":"7-day check and learning loop","cap":"Saving verified against baseline without a quality hit; results roll into the annual report pack.","flows":[["wb","p2"],["p2","reg"],["reg","a0"],["p2","p3"]],"act":[],"log":[["Result check","7-day before / after vs baseline"],["Model registry","Outcome stored with model version; feeds annual report pack (due 31 Mar)"]],"gate":null,"dur":4300}],"gates":[{"k":"PE","v":"Signs pressure, minimum temperature and start-up limits"},{"k":"IE","v":"Validates the output normaliser (kWh per good unit) and the shift run schedule"},{"k":"G3","v":"Baseline error within agreed band; 7-day check shows saving without a quality hit"}],"pal":{"hex":{"ot":"#f59e0b","edge":"#22d3ee","data":"#60a5fa","agent0":"#a78bfa","loop":"#93c5fd","orch":"#a78bfa","agent":"#a78bfa","guard":"#fb923c","llm":"#fde047","pe":"#fb923c","ie":"#f472b6","owner":"#34d399","app":"#34d399","wb":"#22d3ee","machine":"#f87171"},"tier":{"1":"#60a5fa","2":"#fde047","3":"#34d399"}},"W":1680,"H":960};const C=CFG, $=s=>document.querySelector(s), stage=$('#stage');
+const COL={ot:'var(--ot)',edge:'var(--edge)',data:'var(--data)',agent0:'var(--ai)',loop:'var(--loop)',orch:'var(--ai)',agent:'var(--ai)',
+ guard:'var(--pe)',llm:'var(--llm)',pe:'var(--pe)',ie:'var(--ie)',owner:'var(--app)',app:'var(--app)',wb:'var(--edge)',machine:'var(--red)'};
+const P=C.pal;
+const HEX=P.hex;
+const TC=P.tier;
+const N={}; C.nodes.forEach(n=>N[n.id]=n);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// header
+$('#kicker').textContent=`${C.no} · ${C.pillar.toUpperCase()}`;
+$('#title').innerHTML=esc(C.name)+`<span id="clock"></span>`;
+$('#one').textContent=C.one;
+// zones
+C.zones.forEach(([a,b,x,w,k])=>{const f=document.createElement('div');f.className='zoneframe';Object.assign(f.style,{left:(x-8)+'px',width:(w+16)+'px'});stage.appendChild(f);
+ const z=document.createElement('div');z.className='zone';z.style.left=x+'px';z.style.color=HEX[k]||HEX.agent;z.innerHTML=esc(a)+`<span>${esc(b)}</span>`;stage.appendChild(z)});
+// nodes
+C.nodes.forEach(n=>{const d=document.createElement('div');d.className='node '+n.kind;d.id='n_'+n.id;
+ Object.assign(d.style,{left:n.x+'px',top:n.y+'px',width:n.w+'px',height:n.h+'px'});d.style.setProperty('--c',COL[n.kind]);
+ let b='';if(n.tier)b+=`<span class="bd" style="--b:${TC[n.tier]}">T${n.tier} ${n.tl}</span>`;
+ if(n.gate==='PE')b+=`<span class="bd" style="--b:${HEX.pe}">PE</span>`;if(n.gate==='IE')b+=`<span class="bd" style="--b:${HEX.ie}">IE</span>`;
+ d.innerHTML=`<div class="pulse"></div><div class="badges">${b}</div><div class="t">${esc(n.t)}</div><div class="d">${esc(n.d)}</div><div class="status"></div>`;
+ stage.appendChild(d)});
+// wires
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('wires');svg.setAttribute('width',C.W);svg.setAttribute('height',C.H);
+const gW=document.createElementNS(NS,'g'), gP=document.createElementNS(NS,'g');svg.appendChild(gW);svg.appendChild(gP);
+function pathFor(a,b){const A=N[a],B=N[b];
+ if(Math.abs(A.x-B.x)<5){if(A.x>1200){const x=A.x,y1=A.y+A.h/2,y2=B.y+B.h/2,k=40+Math.abs(y2-y1)*0.12;return `M${x},${y1} C${x-k},${y1} ${x-k},${y2} ${x},${y2}`}const x=A.x+A.w, y1=A.y+A.h/2, y2=B.y+B.h/2, k=48+Math.abs(y2-y1)*0.12;return `M${x},${y1} C${x+k},${y1} ${x+k},${y2} ${x},${y2}`}
+ if(B.x>A.x){const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,m=(x1+x2)/2;return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`}
+ const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y+B.h,low=Math.max(y1,y2)+60;
+ if(y1<C.H-260&&y2<C.H-260){const x1b=A.x,y1b=A.y+A.h/2,x2b=B.x+B.w,y2b=B.y+B.h/2,m=(x1b+x2b)/2;return `M${x1b},${y1b} C${m},${y1b} ${m},${y2b} ${x2b},${y2b}`}
+ return `M${x1},${y1} C${x1},${low} ${x2},${low} ${x2},${y2}`}
+const wires={};
+C.steps.forEach(st=>st.flows.forEach(([a,b])=>{const k=a+'>'+b;if(wires[k])return;const p=document.createElementNS(NS,'path');
+ p.setAttribute('d',pathFor(a,b));p.setAttribute('fill','none');p.setAttribute('stroke',HEX[N[a].kind]);p.setAttribute('stroke-width','1.4');
+ p.setAttribute('stroke-opacity','.16');p.setAttribute('stroke-dasharray','4 5');gW.appendChild(p);wires[k]=p}));
+// particles
+let parts=[];
+function spawn(k,color){const p=wires[k];const c=document.createElementNS(NS,'circle');c.setAttribute('r','4.2');c.setAttribute('fill',color);
+ c.setAttribute('filter','url(#glow)');gP.appendChild(c);parts.push({c,p,L:p.getTotalLength(),t0:performance.now(),d:1150/speed})}
+function tick(now){parts=parts.filter(o=>{const u=(now-o.t0)/o.d;if(u>=1){o.c.remove();return false}
+ const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;const pt=o.p.getPointAtLength(e*o.L);o.c.setAttribute('cx',pt.x);o.c.setAttribute('cy',pt.y);o.c.setAttribute('opacity',u>.9?(1-u)*10:1);return true});
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+// dots
+const dots=$('#dots');C.steps.forEach((s,i)=>{const d=document.createElement('div');d.className='dot';d.title=s.title;d.onclick=()=>go(i);dots.appendChild(d)});
+// KPIs
+const seen=new Set(), seenAgents=new Set(); let decisions=0, mwrites=0;
+function kpis(){const src=[...seen].filter(i=>/^s\d/.test(i)).length;
+ $('#k1').textContent=src+' / '+C.nodes.filter(n=>n.kind==='ot').length;$('#k2').textContent=seenAgents.size;
+ $('#k3').textContent=decisions;$('#k4').textContent=mwrites;}
+// run
+let cur=-1, timer=null, playing=true, speed=1, emitT=null, typeT=[];
+const LOGMAX=7; const logEl=$('#log');
+function addLog(ts,who,msg,delay){typeT.push(setTimeout(()=>{[...logEl.children].forEach(c=>c.classList.add('old'));
+ const ln=document.createElement('div');ln.className='ln';const color=whoColor(who);
+ ln.innerHTML=`<span class="ts">[${esc(ts)}]</span> <span class="who" style="color:${color}">${esc(who)}</span> <span class="m"></span><span class="cursor"></span>`;
+ logEl.appendChild(ln);while(logEl.children.length>LOGMAX)logEl.firstChild.remove();
+ const m=ln.querySelector('.m');let i=0;const iv=setInterval(()=>{i+=3;m.textContent=msg.slice(0,i);if(i>=msg.length){clearInterval(iv);ln.querySelector('.cursor').remove()}},14/speed);typeT.push(iv)},delay/speed))}
+function whoColor(w){w=w.toLowerCase();if(w.includes('limits'))return HEX.pe;if(w.includes('llm'))return HEX.llm;if(w.includes('ie expert'))return HEX.ie;
+ if(w.includes('orchestrator')||w.includes('agent')||w.includes('copilot')||w.includes('solver'))return HEX.agent;if(w.includes('registry'))return HEX.loop;
+ if(w.includes('edge')||w.includes('connector')||w.includes('sensor')||w.includes('intake')||w.includes('drop'))return HEX.edge;
+ if(w.includes('hold bin'))return HEX.machine;if(w.includes('audit')||w.includes('export'))return HEX.data;return HEX.app}
+function clearStep(){clearTimeout(timer);clearInterval(emitT);typeT.forEach(t=>{clearTimeout(t);clearInterval(t)});typeT=[];
+ document.querySelectorAll('.node.on').forEach(n=>{n.classList.remove('on');n.classList.add('seen')});
+ Object.values(wires).forEach(p=>{p.setAttribute('stroke-opacity','.16');p.setAttribute('stroke-width','1.4');p.setAttribute('stroke-dasharray','4 5')});
+ $('#gate').classList.remove('show')}
+function resetAll(){seen.clear();seenAgents.clear();decisions=0;mwrites=0;logEl.innerHTML='';
+ document.querySelectorAll('.node').forEach(n=>{n.classList.remove('on','seen');n.querySelector('.status').textContent=''});kpis()}
+function go(i){clearStep();if(i<=cur&&i===0||i<cur){resetAll();for(let j=0;j<i;j++)apply(j,true)}cur=i;apply(i,false)}
+function apply(i,silent){const st=C.steps[i];const on=new Set(st.act);st.flows.forEach(([a,b])=>{on.add(a);on.add(b)});
+ on.forEach(id=>{const el=document.getElementById('n_'+id);seen.add(id);const k=N[id].kind;
+  if(k==='agent'||k==='agent0'||k==='orch')seenAgents.add(id);
+  if(!silent){el.classList.add('on')}else el.classList.add('seen');
+  const s=el.querySelector('.status');if(k==='agent'||k==='agent0'||k==='orch')s.textContent=silent?'✓ done':'● working';
+  if(k==='machine'){s.textContent='reject sent';} });
+ if(st.gate)decisions++; if(st.flows.some(([a,b])=>N[b].kind==='machine'))mwrites++;
+ kpis();
+ if(silent){st.log.forEach(([w,m])=>{const ln=document.createElement('div');ln.className='ln old';ln.innerHTML=`<span class="ts">[${esc(st.clock)}]</span> <span class="who" style="color:${whoColor(w)}">${esc(w)}</span> ${esc(m)}`;logEl.appendChild(ln)});
+  while(logEl.children.length>LOGMAX)logEl.firstChild.remove();return}
+ document.querySelectorAll('.dot').forEach((d,j)=>{d.className='dot'+(j<i?' done':j===i?' cur':'')});
+ $('#stepno').textContent=`STEP ${i+1} / ${C.steps.length} · ${C.run.toUpperCase()}`;$('#steptitle').textContent=st.title;$('#stepcap').textContent=st.cap;
+ $('#clock').textContent=st.clock;
+ const keys=st.flows.map(([a,b])=>a+'>'+b);
+ keys.forEach(k=>{const p=wires[k];p.setAttribute('stroke-opacity','.75');p.setAttribute('stroke-width','2.2');p.setAttribute('stroke-dasharray','none')});
+ const emit=()=>keys.forEach((k,j)=>setTimeout(()=>spawn(k,HEX[N[k.split('>')[0]].kind]),j*120/speed));
+ emit();emitT=setInterval(emit,520/speed);
+ st.log.forEach(([w,m],j)=>addLog(st.clock,w,m,250+j*1050));
+ if(st.gate)showGate(st);
+ const ag=[...on].filter(id=>/^(a\d|dq|orch)$/.test(id));
+ typeT.push(setTimeout(()=>ag.forEach(id=>{document.getElementById('n_'+id).querySelector('.status').textContent='✓ done'}),(st.dur-700)/speed));
+ report(i);
+ if(playing)timer=setTimeout(next,st.dur/speed)}
+function showGate(st){const g=$('#gate'),o=N.owner;g.style.left=(o.x-370)+'px';g.style.top=Math.max(140,o.y-20)+'px';
+ const G=st.gate;g.innerHTML=`<div class="k">HUMAN GATE · ${esc(G.who.toUpperCase())}</div><div class="q">${esc(G.ask)}</div><div class="n">${esc(G.note)}</div>
+ <div class="opts">${G.opts.map((x,j)=>`<div class="opt" data-j="${j}">${esc(x)}</div>`).join('')}</div><div class="stamp">✓ ${esc(past(G.opts[G.pick]))} by ${esc(G.who)} · ${esc(st.clock)} · logged</div>`;
+ typeT.push(setTimeout(()=>g.classList.add('show'),300/speed));
+ typeT.push(setTimeout(()=>{g.querySelector(`.opt[data-j="${G.pick}"]`).classList.add('pick');g.querySelector('.stamp').classList.add('show');
+  addLog(st.clock,G.who,`Decision: ${past(G.opts[G.pick])} · ${G.ask}`,0)},2600/speed))}
+function past(o){return o.endsWith('e')?o+'d':o+'ed'}
+const EMBED=new URLSearchParams(location.search).has('embed');
+function report(i){if(!EMBED||!parent)return;const st=C.steps[i];parent.postMessage({aim:1,id:C.id,step:i,n:C.steps.length,clock:st.clock,title:st.title,cap:st.cap,
+ log:st.log,gate:st.gate,k:[$('#k1').textContent,$('#k2').textContent,$('#k3').textContent,$('#k4').textContent]},'*')}
+function next(){if(EMBED&&cur+1>=C.steps.length){parent.postMessage({aim:1,id:C.id,done:1},'*');return}go(cur+1>=C.steps.length?0:cur+1)}
+function prev(){go(Math.max(0,cur-1))}
+$('#bPlay').onclick=()=>{playing=!playing;$('#bPlay').textContent=playing?'❚❚ Pause':'▶ Play';if(playing)timer=setTimeout(next,600);else clearTimeout(timer)};
+$('#bNext').onclick=()=>next();$('#bPrev').onclick=()=>prev();
+$('#bSpd').onclick=()=>{speed=speed===1?2:speed===2?0.5:1;$('#bSpd').textContent=speed+'×'};
+document.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('#bPlay').click()}if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev()});
+// rules panel
+$('#rules').innerHTML=`<em>Write-back:</em> ${esc(C.writeback)}<br><em>Cadence:</em> ${esc(C.cadence)}`;
+if(EMBED)document.body.classList.add('embed');
+const FH=EMBED?620:C.H;
+function fit(){const s=Math.min(innerWidth/C.W,innerHeight/FH);stage.style.transform=`scale(${s})`}
+addEventListener('resize',fit);fit();
+const q=new URLSearchParams(location.search);
+if(q.has('step')){playing=false;$('#bPlay').textContent='▶ Play';const n=+q.get('step');for(let j=0;j<n;j++)apply(j,true);cur=n;apply(n,false)}else{kpis();go(0)}
+</script></body></html>

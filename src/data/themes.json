@@ -1,0 +1,8 @@
+{
+ "navy": {"head": "", "css_file": "",
+  "hex": {"ot":"#ffb454","edge":"#3ee0b8","data":"#4fc3ff","agent0":"#b48cff","loop":"#9fd0ff","orch":"#b48cff","agent":"#b48cff","guard":"#ff9f43","llm":"#f6c945","pe":"#ff9f43","ie":"#ff7ac6","owner":"#3ccf7f","app":"#3ccf7f","wb":"#3ee0b8","machine":"#ff6b6b"},
+  "tier": {"1":"#4fc3ff","2":"#f6c945","3":"#3ccf7f"}},
+ "electric": {"head": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap\" rel=\"stylesheet\">", "css_file": "electric.css",
+  "hex": {"ot":"#f59e0b","edge":"#22d3ee","data":"#60a5fa","agent0":"#a78bfa","loop":"#93c5fd","orch":"#a78bfa","agent":"#a78bfa","guard":"#fb923c","llm":"#fde047","pe":"#fb923c","ie":"#f472b6","owner":"#34d399","app":"#34d399","wb":"#22d3ee","machine":"#f87171"},
+  "tier": {"1":"#60a5fa","2":"#fde047","3":"#34d399"}}
+}

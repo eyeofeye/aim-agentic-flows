@@ -1,0 +1,2504 @@
+{
+ "SOL": [
+  {
+   "id": "planflow",
+   "no": "01",
+   "name": "PlanFlow",
+   "pillar": "Smart Planning",
+   "one": "Batch, file-first planning system: no machine connection needed, so it is the fastest to deploy.",
+   "sources": [
+    [
+     "ERP (SAP B1, Express, others)",
+     "1,248 orders + promo calendar, 24 BOM, stock (demo)",
+     "Scheduled export (CSV) or REST / ODBC read-only",
+     0
+    ],
+    [
+     "Warehouse files",
+     "24 SKU in 3 warehouses, lots, expiry",
+     "Excel drop, SFTP",
+     1
+    ],
+    [
+     "Supplier list",
+     "86 lead times, MOQ, prices; blanks get 14-day default + alert to Purchasing",
+     "Excel drop",
+     1
+    ],
+    [
+     "Production plan / MES",
+     "3 lines, capacity, planned OEE, changeovers",
+     "Excel or MES export",
+     1
+    ],
+    [
+     "Retailer sell-out (later)",
+     "Store-level demand",
+     "Retailer portal file / API",
+     1
+    ]
+   ],
+   "edge": [
+    [
+     "ERP connector job",
+     "Python job on a schedule (nightly + on demand). Read-only DB user or API key. No edge box needed."
+    ],
+    [
+     "File drop portal",
+     "Upload page in the workbench + SFTP folder. Template check on upload."
+    ]
+   ],
+   "ingest_extra": [
+    "Planning dataset",
+    "item x week x line, promo flags, lead times"
+   ],
+   "ai": [
+    [
+     "1",
+     "Demand forecast",
+     "LightGBM / statsforecast with promo + season features; WMAPE and FVA vs naive, planner and consensus",
+     "IE"
+    ],
+    [
+     "1",
+     "Stock targets + expiry risk",
+     "Safety stock by service level, FEFO expiry scoring",
+     ""
+    ],
+    [
+     "3",
+     "Capacity-checked MPS",
+     "OR-Tools MILP: line rates, changeovers, min batch, customer shelf-life (MRSL) as hard constraints",
+     "PE"
+    ],
+    [
+     "3",
+     "Purchase order proposals",
+     "MRP netting from BOM, lead time and MOQ",
+     ""
+    ],
+    [
+     "1",
+     "S&OP scenarios in baht",
+     "What-if runs of the solver, cost per scenario",
+     "IE"
+    ],
+    [
+     "2",
+     "Thai planner copilot",
+     "RAG over plan tables, answers cite rows",
+     ""
+    ]
+   ],
+   "limits": "Line rates, changeover times, minimum batch, minimum safety stock",
+   "apps": [
+    [
+     "S&OP workbench",
+     "Forecast, stock, scenarios"
+    ],
+    [
+     "Weekly MPS for approval",
+     "Approve / Revise / Reject + reason"
+    ],
+    [
+     "PO proposals",
+     "Purchasing approves"
+    ],
+    [
+     "07:00 daily brief",
+     "LINE OA + email"
+    ]
+   ],
+   "owner": "Planner approves plan; Purchasing approves POs",
+   "writeback": "Approved plan and POs export as an ERP import file the planner loads. Direct ERP API write only after gate G3.",
+   "writeback_target": 0,
+   "machine_write": false,
+   "cadence": "Batch: nightly load, weekly plan, monthly S&OP",
+   "data_class": "Internal (orders, stock), Confidential (prices, BOM). Masked before any LLM call.",
+   "sizing": "No edge hardware. ~1 GB/year per factory. Cloud CPU only.",
+   "gates": [
+    [
+     "PE",
+     "Signs line rates, changeover times, min batch used as hard limits"
+    ],
+    [
+     "IE",
+     "Validates the capacity model and changeover losses; checks the weekly S&OP routine is workable"
+    ],
+    [
+     "G3",
+     "Forecast beats planner baseline on held-out weeks; 100% of plans within capacity"
+    ]
+   ]
+  },
+  {
+   "id": "copilot",
+   "no": "02",
+   "name": "Plant Copilot",
+   "pillar": "Smart Production",
+   "one": "Lot-level loss tracking from PLC settings, batch sheets and ERP cost. Read-only to machines.",
+   "sources": [
+    [
+     "PLC / SCADA",
+     "14 settings per line (fill weight, cook temp, speeds)",
+     "OPC UA read-only, or Modbus TCP",
+     0
+    ],
+    [
+     "Historian",
+     "Existing time-series, if any",
+     "CSV / SQL export",
+     0
+    ],
+    [
+     "Paper batch records",
+     "312 sheets in demo; unclear reads queue for a person",
+     "Phone / tablet photo",
+     1
+    ],
+    [
+     "ERP",
+     "Material issue, cost, good output",
+     "Scheduled export, read-only",
+     2
+    ],
+    [
+     "Master recipe",
+     "Standard formula per SKU",
+     "Excel / ERP",
+     2
+    ],
+    [
+     "Checkweigher (planned)",
+     "Pack weight per unit",
+     "Modbus / serial via edge",
+     0
+    ]
+   ],
+   "edge": [
+    [
+     "IRIS edge gateway",
+     "Industrial PC on the OT network. OPC UA / Modbus client, 1 s to 1 min polling, local buffer 7 days, outbound-only push."
+    ],
+    [
+     "OCR intake",
+     "Photo upload in the app; OCR (Typhoon OCR or cloud OCR) then human review of every field."
+    ],
+    [
+     "ERP connector job",
+     "Nightly read-only pull."
+    ]
+   ],
+   "ingest_extra": [
+    "Lot dataset",
+    "settings + material + output per lot (lot join)"
+   ],
+   "ai": [
+    [
+     "1",
+     "Over-recipe + giveaway",
+     "Lot vs master formula (24 recipes), ranked in baht; legal minimum fill weight as a hard floor",
+     "PE"
+    ],
+    [
+     "1",
+     "OEE auto-read",
+     "Availability x performance x quality from PLC states (shared with Uptime)",
+     "IE"
+    ],
+    [
+     "1",
+     "16-loss Pareto in baht",
+     "Cost deployment of losses by line, shift, SKU",
+     "IE"
+    ],
+    [
+     "1",
+     "Factors behind a good lot",
+     "Gradient boosting + SHAP on lot dataset",
+     ""
+    ],
+    [
+     "2",
+     "07:00 summary in Thai",
+     "LLM writes from computed numbers only; every figure cites its lot",
+     ""
+    ],
+    [
+     "3",
+     "Setting advice (add-on)",
+     "Bayesian / constrained optimiser, clipped by limits table",
+     "PE"
+    ]
+   ],
+   "limits": "Safe range per setting; anything outside goes to an engineer",
+   "apps": [
+    [
+     "Copilot workbench",
+     "1,086 joined lots, losses, OCR review queue"
+    ],
+    [
+     "Loss Pareto",
+     "Weekly baht review"
+    ],
+    [
+     "Ask-why chat",
+     "Thai, answers with sources"
+    ],
+    [
+     "Setting change request",
+     "Engineer approves a 1-shift trial"
+    ]
+   ],
+   "owner": "Process engineer approves any setting change",
+   "writeback": "No write to the PLC. The engineer types an approved setting at the machine HMI; the change is logged against the next lot.",
+   "writeback_target": 0,
+   "machine_write": false,
+   "cadence": "Near real time from PLC (1 s to 1 min); lot join after each batch; 07:00 daily brief",
+   "data_class": "Confidential: recipes and setpoints. Copilot chat on recipe data uses the local model or masked prompts.",
+   "sizing": "1 edge IPC per site (4 cores, 16 GB, 512 GB SSD). ~5 to 20 GB/year per line.",
+   "gates": [
+    [
+     "PE",
+     "Owns the limits table for every recommended setting; names the variables that drive yield"
+    ],
+    [
+     "IE",
+     "Measures changeover and line losses; redesigns the shift routine around the 07:00 brief"
+    ],
+    [
+     "G3",
+     "Lot join coverage at least 95%; 100% of advice inside the approved window"
+    ]
+   ]
+  },
+  {
+   "id": "yield",
+   "no": "03",
+   "name": "Yield Intelligence",
+   "pillar": "Smart Quality",
+   "one": "Vision runs at the line on an edge GPU; only results and sample images go to the cloud. The one solution with a machine output.",
+   "sources": [
+    [
+     "Inspection cameras",
+     "Cap camera at Capper C-04 (demo); GigE Vision / USB3",
+     "GigE Vision, RTSP",
+     0
+    ],
+    [
+     "PLC / machine controllers",
+     "Capper C-04 head torque, setpoints, line speed",
+     "OPC UA read-only",
+     1
+    ],
+    [
+     "Lot tracking",
+     "Lot, line, shift",
+     "ERP / MES export",
+     2
+    ],
+    [
+     "LIMS or QC sheets",
+     "Removal torque tests, defects, rework",
+     "File import / API",
+     2
+    ],
+    [
+     "Supplier COAs",
+     "Raw material lot certificates (PDF)",
+     "PDF upload",
+     2
+    ],
+    [
+     "Complaints and claims",
+     "Customer complaints",
+     "Excel / CRM export",
+     2
+    ]
+   ],
+   "edge": [
+    [
+     "Edge vision box",
+     "NVIDIA Jetson Orin class GPU at the line. Runs the vision model locally in <100 ms per part. Reject output via digital I/O."
+    ],
+    [
+     "IRIS edge gateway",
+     "OPC UA client for machine signals at the defect moment; buffer + outbound push."
+    ],
+    [
+     "File / PDF intake",
+     "Upload portal; COA fields read by LLM extraction then human check."
+    ]
+   ],
+   "ingest_extra": [
+    "Quality dataset",
+    "defects + lots + machines + images (object storage)"
+   ],
+   "ai": [
+    [
+     "1",
+     "Vision QC model (add-on)",
+     "YOLO / anomaly detection, trained in cloud, deployed to edge; at least 5 photos per defect type to start",
+     "PE"
+    ],
+    [
+     "1",
+     "SPC + drift alerts",
+     "Control charts with run rules (watch / act), e.g. C-04 removal torque",
+     "IE"
+    ],
+    [
+     "1",
+     "Root-cause ranking",
+     "Defect to lot / machine / material join (94% bound in demo), ranked by lift",
+     ""
+    ],
+    [
+     "2",
+     "Causes explained in Thai",
+     "LLM over ranked causes, cites lots and images",
+     ""
+    ],
+    [
+     "3",
+     "Fix + CAPA proposals",
+     "Templates from past CAPA, 5-lot follow-up",
+     "PE"
+    ]
+   ],
+   "limits": "Camera positions, reject logic and setpoints that may change",
+   "apps": [
+    [
+     "Quality workbench",
+     "Defects, SPC charts"
+    ],
+    [
+     "Defect heatmap",
+     "By line, shift, lot"
+    ],
+    [
+     "CAPA sheet",
+     "5-lot follow-up"
+    ],
+    [
+     "Image review",
+     "Label + verdict, 2nd-person check"
+    ]
+   ],
+   "owner": "Quality lead approves",
+   "writeback": "Only machine path: edge box sends a reject signal to a hold bin for re-inspection (nothing scrapped), hard-wired interlock, rule passes G3. CAPA returns as files to the QMS.",
+   "writeback_target": 0,
+   "machine_write": true,
+   "cadence": "Real time at the edge (per part); SPC every lot; weekly quality review",
+   "data_class": "Product images only (cameras see product, not people). Confidential: specs. PDPA: none if framing is checked.",
+   "sizing": "1 Jetson-class box per camera station; images ~50 to 500 GB/year, keep defects + samples only.",
+   "gates": [
+    [
+     "PE",
+     "Signs reject logic, camera positions and setpoint ranges"
+    ],
+    [
+     "IE",
+     "Checks inspection station flow, hold-bin handling and re-inspection workload"
+    ],
+    [
+     "G3",
+     "Detection and false-reject rate pass on the factory's own parts before reject goes live"
+    ]
+   ]
+  },
+  {
+   "id": "uptime",
+   "no": "04",
+   "name": "Uptime Intelligence",
+   "pillar": "Smart Maintenance",
+   "one": "Low-cost sensors on Class A machines, features computed at the edge, anomaly bands in the cloud.",
+   "sources": [
+    [
+     "Vibration / temperature sensors",
+     "8 critical machines (Class A), signal every 1 s; 2 old machines use technician logs",
+     "ESP32 wireless nodes (MQTT) or wired 4-20 mA / Modbus RTU",
+     0
+    ],
+    [
+     "Current clamps (CT)",
+     "Motor load per machine",
+     "Modbus RTU via power meter / ESP32",
+     0
+    ],
+    [
+     "PLC / machine controllers",
+     "Run state, stops, alarm codes",
+     "OPC UA read-only",
+     1
+    ],
+    [
+     "CMMS or logbook",
+     "Repair history, parts used",
+     "CMMS export / Excel",
+     2
+    ],
+    [
+     "Spare parts stock",
+     "Spares on hand",
+     "ERP / Excel",
+     2
+    ],
+    [
+     "Production plan",
+     "Planned stop calendar",
+     "PlanFlow API or Excel",
+     2
+    ]
+   ],
+   "edge": [
+    [
+     "Sensor network + MQTT broker",
+     "ESP32 nodes (TLS, signed firmware, OTA) publish to a local broker; RMS, peak, FFT bands computed on device or gateway."
+    ],
+    [
+     "IRIS edge gateway",
+     "OPC UA state reader + Modbus poller; 7-day buffer; outbound push of features, not raw waveforms."
+    ],
+    [
+     "CMMS / file intake",
+     "Scheduled export or upload."
+    ]
+   ],
+   "ingest_extra": [
+    "Machine dataset",
+    "machine x time x event (features + states)"
+   ],
+   "ai": [
+    [
+     "1",
+     "Normal band per machine",
+     "Learned normal band per machine + ISO 10816-3 zones; vibration + bearing temp anomalies",
+     "PE"
+    ],
+    [
+     "1",
+     "Stop-cause Pareto",
+     "Hours and baht by cause from PLC stops + CMMS",
+     "IE"
+    ],
+    [
+     "2",
+     "Alert explained with history",
+     "LLM pulls similar past repairs and parts used",
+     ""
+    ],
+    [
+     "3",
+     "Planned-stop work orders",
+     "Slots proposed against the production plan",
+     "IE"
+    ],
+    [
+     "1",
+     "Failure prediction (add-on)",
+     "Survival / RUL model once enough failures are logged",
+     ""
+    ]
+   ],
+   "limits": "Class A machine list, sensor points, alarm limits by ISO 10816 / 20816 zones",
+   "apps": [
+    [
+     "Machine health board",
+     "Status per machine, TV mode"
+    ],
+    [
+     "Technician alerts",
+     "LINE OA push; technician feedback retrains"
+    ],
+    [
+     "Proposed work orders",
+     "Spares checked in stock; technician confirms"
+    ],
+    [
+     "Repair slots",
+     "Booked into the production plan"
+    ]
+   ],
+   "owner": "Maintenance technician confirms",
+   "writeback": "Confirmed work orders export as a CMMS import file; plants without a CMMS use the app's work orders as the log. Does not replace legal inspections.",
+   "writeback_target": 3,
+   "machine_write": false,
+   "cadence": "Sensors 1 to 10 min features (burst on alarm); alerts in minutes; weekly planning",
+   "data_class": "Internal. Technician names are personal data (PDPA): role-based access, no export.",
+   "sizing": "ESP32 node ~1 per machine point; 1 edge IPC per site; ~2 to 10 GB/year.",
+   "gates": [
+    [
+     "PE",
+     "Signs sensor points and alarm limits per machine"
+    ],
+    [
+     "IE",
+     "Runs the criticality ranking (Class A list) and checks work-order slots fit the plan"
+    ],
+    [
+     "G3",
+     "Events caught on the factory's own history; alert noise under the agreed level"
+    ]
+   ]
+  },
+  {
+   "id": "energy",
+   "no": "05",
+   "name": "Energy Optimizer",
+   "pillar": "Smart Energy",
+   "one": "Modbus sub-metering through the edge gateway, a kWh-vs-output baseline, and schedules the energy engineer applies by hand.",
+   "sources": [
+    [
+     "Sub-meters / power meters",
+     "12 sub-meters on 5 systems (air, chillers, boiler, lines, light); Factory Energy AI demo: 33 Modbus devices",
+     "Modbus RTU (RS-485) / Modbus TCP",
+     0
+    ],
+    [
+     "Utility controls / BMS",
+     "Compressor, chiller, boiler setpoints",
+     "BACnet / Modbus read-only",
+     0
+    ],
+    [
+     "Production output",
+     "Hourly good output by product",
+     "MES / ERP export or Plant Copilot",
+     1
+    ],
+    [
+     "Power bills + tariff",
+     "PEA TOU (22-33 kV), Ft, demand charge, power factor",
+     "PDF / Excel upload",
+     1
+    ],
+    [
+     "Steam and fuel meters",
+     "If metered",
+     "Modbus / 4-20 mA",
+     0
+    ]
+   ],
+   "edge": [
+    [
+     "IRIS edge gateway",
+     "Modbus RTU/TCP poller (1 to 15 min), BACnet read; 7-day buffer; outbound-only push."
+    ],
+    [
+     "Bill / file intake",
+     "Upload; bill fields read by LLM extraction then human check."
+    ]
+   ],
+   "ingest_extra": [
+    "Energy dataset",
+    "kWh x output x hour, tariff periods"
+   ],
+   "ai": [
+    [
+     "1",
+     "kWh baseline vs output",
+     "Regression baseline (IPMVP-style M&V) per system",
+     "IE"
+    ],
+    [
+     "1",
+     "Idle, leak, overuse alerts",
+     "Residual vs baseline, off-shift load rules (e.g. compressor idle 02:00-05:00, 2 chillers together)",
+     ""
+    ],
+    [
+     "1",
+     "Peak demand forecast",
+     "15-min demand forecast against the demand charge",
+     ""
+    ],
+    [
+     "2",
+     "Savings explained in baht",
+     "LLM over computed savings, cites meters",
+     ""
+    ],
+    [
+     "3",
+     "Run schedules",
+     "Optimiser within pressure / temperature / start-up limits; TOU load shifting",
+     "PE"
+    ]
+   ],
+   "limits": "Pressure, minimum temperature and start-up rules that protect product quality",
+   "apps": [
+    [
+     "Energy workbench",
+     "Load by system, SEC"
+    ],
+    [
+     "Schedules for approval",
+     "Energy engineer approves"
+    ],
+    [
+     "7-day result check",
+     "Before vs after"
+    ],
+    [
+     "Annual report pack",
+     "Designated factory, due 31 Mar"
+    ]
+   ],
+   "owner": "Energy engineer approves",
+   "writeback": "No write to the BMS. The energy engineer applies approved schedules and setpoints; the system checks results for 7 days.",
+   "writeback_target": 1,
+   "machine_write": false,
+   "cadence": "Meters every 1 to 15 min; daily alerts; monthly energy review",
+   "data_class": "Internal. Tariff and cost: confidential.",
+   "sizing": "Reuses the edge IPC; RS-485 to TCP converters per panel; ~1 to 5 GB/year.",
+   "gates": [
+    [
+     "PE",
+     "Signs pressure, minimum temperature and start-up limits"
+    ],
+    [
+     "IE",
+     "Validates the output normaliser (kWh per good unit) and the shift run schedule"
+    ],
+    [
+     "G3",
+     "Baseline error within agreed band; 7-day check shows saving without a quality hit"
+    ]
+   ]
+  }
+ ],
+ "SCEN": {
+  "planflow": {
+   "owner": [
+    "Planner + Purchasing",
+    "Approve plan and POs"
+   ],
+   "wb": [
+    "ERP import file",
+    "Planner loads it. No direct ERP write before G3"
+   ],
+   "run": "Weekly plan run (Monday)",
+   "steps": [
+    {
+     "clock": "02:00",
+     "title": "Nightly data pull",
+     "cap": "Connectors read ERP and planning files. Read-only, no edge box needed.",
+     "flows": [
+      [
+       "s0",
+       "e0"
+      ],
+      [
+       "s1",
+       "e1"
+      ],
+      [
+       "s2",
+       "e1"
+      ],
+      [
+       "s3",
+       "e1"
+      ],
+      [
+       "e0",
+       "ing"
+      ],
+      [
+       "e1",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "ERP connector",
+       "Pulled 1,248 orders, promo calendar, 24 BOM (read-only DB user)"
+      ],
+      [
+       "File drop",
+       "24 SKU in 3 warehouses, 86 supplier lead times, 3 line capacities"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "02:06",
+     "title": "Data-quality agent checks the load",
+     "cap": "Every row keeps its source. Odd values go to a person, not into the plan.",
+     "flows": [
+      [
+       "ing",
+       "dq"
+      ],
+      [
+       "dq",
+       "ssot"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Data-quality agent",
+       "Template check passed; duplicates removed; units matched"
+      ],
+      [
+       "Data-quality agent",
+       "Blank supplier lead times: 14-day default applied, alert sent to Purchasing"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "06:00",
+     "title": "Orchestrator opens the weekly plan job",
+     "cap": "One job, four agents in order, every step logged.",
+     "flows": [
+      [
+       "ssot",
+       "orch"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Orchestrator",
+       "Job PLAN-W51: forecast > stock targets > MPS > purchase orders"
+      ],
+      [
+       "Orchestrator",
+       "Planning dataset ready: item x week x line, promo flags"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "06:02",
+     "title": "Forecast agent",
+     "cap": "Demand forecast with promo and season features, scored against the planner's own baseline.",
+     "flows": [
+      [
+       "orch",
+       "a0"
+      ],
+      [
+       "ie",
+       "a0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Forecast agent",
+       "LightGBM + statsforecast run on 24 SKU, 13-week horizon"
+      ],
+      [
+       "Forecast agent",
+       "WMAPE and FVA checked vs naive and planner baseline"
+      ],
+      [
+       "IE expert",
+       "Forecast method and promo uplift logic reviewed"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "06:05",
+     "title": "Stock and expiry agent",
+     "cap": "Safety stock by service level, FEFO expiry risk per lot.",
+     "flows": [
+      [
+       "a0",
+       "a1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Stock agent",
+       "Safety stock set by service level per SKU"
+      ],
+      [
+       "Stock agent",
+       "FEFO expiry risk scored on lots in 3 warehouses"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "06:08",
+     "title": "Planning solver inside signed limits",
+     "cap": "The process engineer signed the hard limits. The solver cannot break them.",
+     "flows": [
+      [
+       "a1",
+       "a2"
+      ],
+      [
+       "pe",
+       "lim"
+      ],
+      [
+       "lim",
+       "a2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Limits guard",
+       "Loaded limits v-signed by PE: line rates, changeovers, min batch, shelf-life (MRSL)"
+      ],
+      [
+       "MPS solver",
+       "OR-Tools MILP over 3 lines: plan found"
+      ],
+      [
+       "Limits guard",
+       "Check: 100% of the plan within capacity"
+      ]
+     ],
+     "gate": null,
+     "dur": 4800
+    },
+    {
+     "clock": "06:10",
+     "title": "Purchase-order agent",
+     "cap": "MRP netting from BOM, lead time and MOQ.",
+     "flows": [
+      [
+       "a2",
+       "a3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "PO agent",
+       "Net requirements from 24 BOM; MOQ and lead time applied"
+      ],
+      [
+       "PO agent",
+       "PO proposals ready for Purchasing"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "06:12",
+     "title": "Scenario agent prices the options",
+     "cap": "What-if runs of the solver, cost of each scenario in baht.",
+     "flows": [
+      [
+       "a2",
+       "a4"
+      ],
+      [
+       "ie",
+       "a4"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Scenario agent",
+       "S&OP scenarios run: base, promo push, line down"
+      ],
+      [
+       "IE expert",
+       "Changeover losses in the capacity model validated"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "07:00",
+     "title": "Copilot writes the Thai brief",
+     "cap": "LLM gateway masks prices and BOM before any call. Every answer cites its rows.",
+     "flows": [
+      [
+       "a4",
+       "a5"
+      ],
+      [
+       "a5",
+       "llm"
+      ],
+      [
+       "llm",
+       "p3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "LLM gateway",
+       "Masked confidential fields; routed to Claude via Bedrock"
+      ],
+      [
+       "Planner copilot",
+       "07:00 brief sent on LINE OA + email, figures cite plan rows"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "08:30",
+     "title": "Human decision",
+     "cap": "AI proposes. The planner and Purchasing decide, with a reason on record.",
+     "flows": [
+      [
+       "a2",
+       "p1"
+      ],
+      [
+       "a3",
+       "p2"
+      ],
+      [
+       "p1",
+       "owner"
+      ],
+      [
+       "p2",
+       "owner"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Planner",
+       "Reviewed weekly MPS in the workbench"
+      ]
+     ],
+     "gate": {
+      "who": "Planner",
+      "ask": "Approve weekly MPS W51?",
+      "opts": [
+       "Approve",
+       "Revise",
+       "Reject"
+      ],
+      "pick": 0,
+      "note": "Reason required on Revise or Reject"
+     },
+     "dur": 6000
+    },
+    {
+     "clock": "08:40",
+     "title": "Approved plan goes back to ERP",
+     "cap": "Export file the planner loads. Direct API write only after gate G3.",
+     "flows": [
+      [
+       "owner",
+       "wb"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Export",
+       "Approved MPS + POs written to ERP import file"
+      ],
+      [
+       "Audit log",
+       "Decision, user, time and reason stored"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "Week +1",
+     "title": "Learning loop",
+     "cap": "Recommendation, decision, outcome and model version stored on every row.",
+     "flows": [
+      [
+       "wb",
+       "reg"
+      ],
+      [
+       "reg",
+       "a0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Model registry",
+       "Actual demand vs forecast logged for W51"
+      ],
+      [
+       "Model registry",
+       "Drift check: no retrain needed. Retrains never auto-deploy"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    }
+   ]
+  },
+  "copilot": {
+   "owner": [
+    "Process engineer",
+    "Approves any setting change"
+   ],
+   "wb": [
+    "Engineer at the HMI",
+    "Types the approved setting by hand. No PLC write"
+   ],
+   "run": "Shift run, Line 2",
+   "steps": [
+    {
+     "clock": "05:00",
+     "title": "Edge gateway reads the line",
+     "cap": "OPC UA read-only, 1 s to 1 min polling, 7-day buffer, outbound-only push.",
+     "flows": [
+      [
+       "s0",
+       "e0"
+      ],
+      [
+       "s1",
+       "e0"
+      ],
+      [
+       "e0",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge gateway",
+       "14 settings per line streamed: fill weight, cook temp, speeds"
+      ],
+      [
+       "Edge gateway",
+       "Outbound push to ingest; nothing can call into the OT network"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:20",
+     "title": "Batch sheets by photo",
+     "cap": "OCR reads the paper record. A person checks every field.",
+     "flows": [
+      [
+       "s2",
+       "e1"
+      ],
+      [
+       "e1",
+       "ing"
+      ],
+      [
+       "e1",
+       "p0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "OCR intake",
+       "Batch sheet photo read (demo: 312 sheets)"
+      ],
+      [
+       "OCR intake",
+       "Unclear reads queued for a person in the review queue"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:30",
+     "title": "Lot join",
+     "cap": "ERP material issue and master recipe joined to settings per lot.",
+     "flows": [
+      [
+       "s3",
+       "e2"
+      ],
+      [
+       "s4",
+       "e2"
+      ],
+      [
+       "e2",
+       "ing"
+      ],
+      [
+       "ing",
+       "dq"
+      ],
+      [
+       "dq",
+       "ssot"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Data-quality agent",
+       "Lot join: settings + material + output (demo: 1,086 joined lots)"
+      ],
+      [
+       "Data-quality agent",
+       "Coverage target 95% (gate G3)"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:32",
+     "title": "Orchestrator starts the loss agents",
+     "cap": "A closed lot triggers the analysis chain.",
+     "flows": [
+      [
+       "ssot",
+       "orch"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Orchestrator",
+       "Lot closed: run giveaway > OEE > loss Pareto > factors"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:33",
+     "title": "Over-recipe and giveaway agent",
+     "cap": "Lot vs master formula, ranked in baht. Legal minimum fill weight is a hard floor.",
+     "flows": [
+      [
+       "orch",
+       "a0"
+      ],
+      [
+       "lim",
+       "a0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Giveaway agent",
+       "Lot compared with its master formula (24 recipes)"
+      ],
+      [
+       "Limits guard",
+       "Legal minimum fill weight enforced as a floor"
+      ],
+      [
+       "Giveaway agent",
+       "Over-recipe and giveaway ranked in baht"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:35",
+     "title": "OEE and 16-loss Pareto",
+     "cap": "OEE read from PLC states. Losses costed by line, shift and SKU.",
+     "flows": [
+      [
+       "orch",
+       "a1"
+      ],
+      [
+       "a1",
+       "a2"
+      ],
+      [
+       "ie",
+       "a2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "OEE agent",
+       "Availability x performance x quality from PLC states"
+      ],
+      [
+       "Loss agent",
+       "16-loss Pareto in baht by line, shift, SKU"
+      ],
+      [
+       "IE expert",
+       "Changeover and line losses measured on the floor"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:38",
+     "title": "What makes a good lot",
+     "cap": "Gradient boosting + SHAP on the lot dataset.",
+     "flows": [
+      [
+       "a2",
+       "a3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Factor agent",
+       "Top factors behind good lots ranked with SHAP"
+      ],
+      [
+       "Factor agent",
+       "Variables shared with the PE for the limits table"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "07:00",
+     "title": "07:00 summary in Thai",
+     "cap": "The LLM writes from computed numbers only. Recipe data stays local or masked.",
+     "flows": [
+      [
+       "a3",
+       "a4"
+      ],
+      [
+       "a4",
+       "llm"
+      ],
+      [
+       "llm",
+       "p1"
+      ],
+      [
+       "llm",
+       "p2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "LLM gateway",
+       "Recipe data: routed to local Typhoon model"
+      ],
+      [
+       "Summary agent",
+       "Daily brief written; every figure cites its lot"
+      ],
+      [
+       "Ask-why chat",
+       "Thai answers with sources"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "07:10",
+     "title": "Setting advice inside the safe window",
+     "cap": "Optimiser output is clipped by the PE-signed limits table.",
+     "flows": [
+      [
+       "a3",
+       "a5"
+      ],
+      [
+       "pe",
+       "lim"
+      ],
+      [
+       "lim",
+       "a5"
+      ],
+      [
+       "a5",
+       "p3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Setting agent",
+       "Constrained optimiser proposes a fill-weight setting"
+      ],
+      [
+       "Limits guard",
+       "Inside the approved window: passed"
+      ],
+      [
+       "Setting agent",
+       "Change request opened for a 1-shift trial"
+      ]
+     ],
+     "gate": null,
+     "dur": 4800
+    },
+    {
+     "clock": "07:30",
+     "title": "Human decision",
+     "cap": "Nothing reaches the machine without the process engineer.",
+     "flows": [
+      [
+       "p3",
+       "owner"
+      ]
+     ],
+     "act": [],
+     "log": [],
+     "gate": {
+      "who": "Process engineer",
+      "ask": "Run a 1-shift trial of the new setting?",
+      "opts": [
+       "Approve",
+       "Revise",
+       "Reject"
+      ],
+      "pick": 0,
+      "note": "Trial limited to one shift"
+     },
+     "dur": 6000
+    },
+    {
+     "clock": "08:00",
+     "title": "Change made by a person",
+     "cap": "The engineer types the setting at the HMI. The change is logged against the next lot.",
+     "flows": [
+      [
+       "owner",
+       "wb"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Engineer",
+       "Setting entered at the machine HMI"
+      ],
+      [
+       "Audit log",
+       "Change tied to the next lot for before / after"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "Shift end",
+     "title": "Learning loop",
+     "cap": "The trial lot result feeds back into the models.",
+     "flows": [
+      [
+       "wb",
+       "reg"
+      ],
+      [
+       "reg",
+       "a3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Model registry",
+       "Trial lot outcome stored with model version"
+      ],
+      [
+       "Model registry",
+       "Challenger back-test queued; sign-off needed to promote"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    }
+   ]
+  },
+  "yield": {
+   "owner": [
+    "Quality lead",
+    "Approves CAPA and labels"
+   ],
+   "wb": [
+    "Hold bin reject",
+    "Only machine write: part diverted for re-inspection, nothing scrapped"
+   ],
+   "run": "Live line, Capper C-04",
+   "steps": [
+    {
+     "clock": "10:14:02",
+     "title": "Camera sees every part",
+     "cap": "The vision model runs on the edge GPU at the line, under 100 ms per part.",
+     "flows": [
+      [
+       "s0",
+       "e0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge vision box",
+       "Cap camera frame at Capper C-04 scored on Jetson-class GPU"
+      ],
+      [
+       "Vision agent",
+       "Defect found on part; confidence above the G3-approved threshold"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:14:02",
+     "title": "Reject to the hold bin",
+     "cap": "The one machine write in AIM. Hard-wired interlock, rule passed gate G3.",
+     "flows": [
+      [
+       "e0",
+       "wb"
+      ],
+      [
+       "lim",
+       "e0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge vision box",
+       "Reject signal via digital I/O: part sent to hold bin"
+      ],
+      [
+       "Limits guard",
+       "Reject logic and camera position signed by PE"
+      ],
+      [
+       "Hold bin",
+       "Part kept for re-inspection, nothing scrapped"
+      ]
+     ],
+     "gate": null,
+     "dur": 4800
+    },
+    {
+     "clock": "10:14:03",
+     "title": "Context at the defect moment",
+     "cap": "Machine signals and lot info captured. Only results and sample images go to the cloud.",
+     "flows": [
+      [
+       "s1",
+       "e1"
+      ],
+      [
+       "e0",
+       "ing"
+      ],
+      [
+       "e1",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge gateway",
+       "C-04 head torque, setpoints, line speed at the defect moment"
+      ],
+      [
+       "Edge vision box",
+       "Result + sample image pushed; raw video stays local"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:20",
+     "title": "Lot and test data joined",
+     "cap": "Defects joined to lot, machine and material.",
+     "flows": [
+      [
+       "s2",
+       "e2"
+      ],
+      [
+       "s3",
+       "e2"
+      ],
+      [
+       "s4",
+       "e2"
+      ],
+      [
+       "e2",
+       "ing"
+      ],
+      [
+       "ing",
+       "dq"
+      ],
+      [
+       "dq",
+       "ssot"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "COA intake",
+       "Supplier COA fields read by LLM extraction, then checked by a person"
+      ],
+      [
+       "Data-quality agent",
+       "Defect to lot / machine / material join (demo: 94% bound)"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:22",
+     "title": "SPC agent watches drift",
+     "cap": "Control charts with run rules: watch, then act.",
+     "flows": [
+      [
+       "ssot",
+       "orch"
+      ],
+      [
+       "orch",
+       "a1"
+      ],
+      [
+       "ie",
+       "a1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Orchestrator",
+       "New defect cluster: run SPC > root cause > explain"
+      ],
+      [
+       "SPC agent",
+       "C-04 removal torque: run rule tripped, status WATCH to ACT"
+      ],
+      [
+       "IE expert",
+       "Hold-bin handling and re-inspection workload checked"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:25",
+     "title": "Root-cause agent",
+     "cap": "Candidate causes ranked by lift across lots, machines and materials.",
+     "flows": [
+      [
+       "a1",
+       "a2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Root-cause agent",
+       "Causes ranked by lift: machine head, material lot, shift"
+      ],
+      [
+       "Root-cause agent",
+       "Top cause linked to C-04 torque drift"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:27",
+     "title": "Causes explained in Thai",
+     "cap": "The LLM explains ranked causes and cites lots and images.",
+     "flows": [
+      [
+       "a2",
+       "a3"
+      ],
+      [
+       "a3",
+       "llm"
+      ],
+      [
+       "llm",
+       "p0"
+      ],
+      [
+       "llm",
+       "p1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "LLM gateway",
+       "Specs masked; product images only, no people in frame"
+      ],
+      [
+       "Explain agent",
+       "Thai explanation with lot and image citations on the quality workbench"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "10:35",
+     "title": "Fix and CAPA proposal",
+     "cap": "Drafted from past CAPA templates, with a 5-lot follow-up.",
+     "flows": [
+      [
+       "a2",
+       "a4"
+      ],
+      [
+       "pe",
+       "lim"
+      ],
+      [
+       "lim",
+       "a4"
+      ],
+      [
+       "a4",
+       "p2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "CAPA agent",
+       "Fix proposed from past CAPA: torque setpoint check on C-04"
+      ],
+      [
+       "Limits guard",
+       "Only setpoints the PE marked as changeable are proposed"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "11:00",
+     "title": "Human decision",
+     "cap": "The quality lead decides. Image labels get a second-person check.",
+     "flows": [
+      [
+       "p2",
+       "owner"
+      ],
+      [
+       "p3",
+       "owner"
+      ]
+     ],
+     "act": [],
+     "log": [],
+     "gate": {
+      "who": "Quality lead",
+      "ask": "Approve CAPA for Capper C-04?",
+      "opts": [
+       "Approve",
+       "Revise",
+       "Reject"
+      ],
+      "pick": 0,
+      "note": "5-lot follow-up starts on approval"
+     },
+     "dur": 6000
+    },
+    {
+     "clock": "11:05",
+     "title": "CAPA back to the QMS",
+     "cap": "CAPA returns as files to the QMS. 5-lot follow-up tracked.",
+     "flows": [
+      [
+       "owner",
+       "p2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Export",
+       "CAPA filed to QMS"
+      ],
+      [
+       "CAPA agent",
+       "Follow-up: next 5 lots on C-04 tracked"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "Week +1",
+     "title": "Learning loop to the edge",
+     "cap": "New labels retrain in the cloud. A signed-off model is pushed back to the edge box.",
+     "flows": [
+      [
+       "p3",
+       "reg"
+      ],
+      [
+       "reg",
+       "a0"
+      ],
+      [
+       "a0",
+       "e0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Model registry",
+       "Labelled images added; challenger model trained in cloud"
+      ],
+      [
+       "Model registry",
+       "Promoted after sign-off; deployed to edge. Never auto-deploy"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    }
+   ]
+  },
+  "uptime": {
+   "owner": [
+    "Maintenance technician",
+    "Confirms work orders"
+   ],
+   "wb": [
+    "CMMS import file",
+    "Confirmed work orders. No-CMMS plants use the app log"
+   ],
+   "run": "Machine watch, 8 Class A machines",
+   "steps": [
+    {
+     "clock": "13:00",
+     "title": "Sensors on Class A machines",
+     "cap": "Vibration and temperature every 1 s. Features computed on the device.",
+     "flows": [
+      [
+       "s0",
+       "e0"
+      ],
+      [
+       "s1",
+       "e0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Sensor network",
+       "ESP32 nodes publish RMS, peak, FFT bands over MQTT (TLS)"
+      ],
+      [
+       "Sensor network",
+       "Raw waveform kept local; burst sent only on alarm"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:00",
+     "title": "Machine state and history",
+     "cap": "PLC run state, stops and alarm codes, plus the repair log.",
+     "flows": [
+      [
+       "s2",
+       "e1"
+      ],
+      [
+       "s3",
+       "e2"
+      ],
+      [
+       "e0",
+       "ing"
+      ],
+      [
+       "e1",
+       "ing"
+      ],
+      [
+       "e2",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge gateway",
+       "Run state, stops, alarm codes read via OPC UA read-only"
+      ],
+      [
+       "CMMS intake",
+       "Repair history and parts used loaded"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:05",
+     "title": "Data-quality agent",
+     "cap": "Machine x time x event dataset, one name per machine (ISA-95).",
+     "flows": [
+      [
+       "ing",
+       "dq"
+      ],
+      [
+       "dq",
+       "ssot"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Data-quality agent",
+       "Feature freshness OK on 8 Class A machines"
+      ],
+      [
+       "Data-quality agent",
+       "2 older machines use technician logs"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:12",
+     "title": "Anomaly agent flags a machine",
+     "cap": "Learned normal band per machine plus ISO 10816-3 zones.",
+     "flows": [
+      [
+       "ssot",
+       "orch"
+      ],
+      [
+       "orch",
+       "a0"
+      ],
+      [
+       "pe",
+       "lim"
+      ],
+      [
+       "lim",
+       "a0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Orchestrator",
+       "Feature batch in: run normal-band check"
+      ],
+      [
+       "Anomaly agent",
+       "Vibration + bearing temp outside learned band on a Class A pump"
+      ],
+      [
+       "Limits guard",
+       "Alarm limit signed by PE (ISO 10816 zone)"
+      ]
+     ],
+     "gate": null,
+     "dur": 4800
+    },
+    {
+     "clock": "13:13",
+     "title": "Stop-cause Pareto",
+     "cap": "Hours and baht by cause, so the alert is ranked by cost.",
+     "flows": [
+      [
+       "a0",
+       "a1"
+      ],
+      [
+       "ie",
+       "a1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Stop-cause agent",
+       "Hours and baht by cause from PLC stops + CMMS"
+      ],
+      [
+       "IE expert",
+       "Criticality ranking keeps this machine on the Class A list"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:14",
+     "title": "Alert explained with history",
+     "cap": "The LLM pulls similar past repairs and the parts used.",
+     "flows": [
+      [
+       "a0",
+       "a2"
+      ],
+      [
+       "a2",
+       "llm"
+      ],
+      [
+       "llm",
+       "p1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "LLM gateway",
+       "Technician names removed (PDPA) before the call"
+      ],
+      [
+       "Explain agent",
+       "Similar past repairs and parts used attached to the alert"
+      ],
+      [
+       "Technician alert",
+       "LINE OA push sent"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:20",
+     "title": "Work-order agent books a slot",
+     "cap": "Repair slot proposed in a planned stop, spares checked in stock.",
+     "flows": [
+      [
+       "a2",
+       "a3"
+      ],
+      [
+       "s4",
+       "a3"
+      ],
+      [
+       "s5",
+       "a3"
+      ],
+      [
+       "ie",
+       "a3"
+      ],
+      [
+       "a3",
+       "p2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Work-order agent",
+       "Spare bearing in stock: confirmed"
+      ],
+      [
+       "Work-order agent",
+       "Slot proposed in next planned stop from the production plan"
+      ],
+      [
+       "IE expert",
+       "Slot fits the plan without a line stop"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "13:40",
+     "title": "Human decision",
+     "cap": "The technician confirms. Their feedback retrains the model.",
+     "flows": [
+      [
+       "p1",
+       "owner"
+      ],
+      [
+       "p2",
+       "owner"
+      ]
+     ],
+     "act": [],
+     "log": [],
+     "gate": {
+      "who": "Maintenance technician",
+      "ask": "Confirm work order for the pump?",
+      "opts": [
+       "Confirm",
+       "Reschedule",
+       "Not a fault"
+      ],
+      "pick": 0,
+      "note": "Feedback labels the alert for retraining"
+     },
+     "dur": 6000
+    },
+    {
+     "clock": "13:45",
+     "title": "Work order out",
+     "cap": "CMMS import file. Does not replace legal inspections.",
+     "flows": [
+      [
+       "owner",
+       "wb"
+      ],
+      [
+       "owner",
+       "p3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Export",
+       "Confirmed work order written to CMMS import file"
+      ],
+      [
+       "Repair slots",
+       "Booked into the production plan"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "Repair done",
+     "title": "Learning loop",
+     "cap": "Repair outcome logged; failure prediction once enough failures exist.",
+     "flows": [
+      [
+       "wb",
+       "reg"
+      ],
+      [
+       "reg",
+       "a0"
+      ],
+      [
+       "reg",
+       "a4"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Model registry",
+       "Alert, decision and repair outcome stored with model version"
+      ],
+      [
+       "Model registry",
+       "RUL add-on waits for enough logged failures"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    }
+   ]
+  },
+  "energy": {
+   "owner": [
+    "Energy engineer",
+    "Approves schedules"
+   ],
+   "wb": [
+    "Engineer applies by hand",
+    "No BMS write. 7-day result check follows"
+   ],
+   "run": "Daily energy run",
+   "steps": [
+    {
+     "clock": "00:00",
+     "title": "Sub-meters polled",
+     "cap": "12 sub-meters on 5 systems via Modbus through the edge gateway.",
+     "flows": [
+      [
+       "s0",
+       "e0"
+      ],
+      [
+       "s1",
+       "e0"
+      ],
+      [
+       "s4",
+       "e0"
+      ],
+      [
+       "e0",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Edge gateway",
+       "Modbus RTU/TCP poll every 1 to 15 min: air, chillers, boiler, lines, light"
+      ],
+      [
+       "Edge gateway",
+       "BMS setpoints read only; 7-day buffer; outbound push"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "00:05",
+     "title": "Output and bills",
+     "cap": "Good output per hour, PEA TOU tariff and bills.",
+     "flows": [
+      [
+       "s2",
+       "e1"
+      ],
+      [
+       "s3",
+       "e1"
+      ],
+      [
+       "e1",
+       "ing"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Bill intake",
+       "Power bill fields read by LLM extraction, then checked by a person"
+      ],
+      [
+       "Bill intake",
+       "Tariff: PEA TOU 22-33 kV, Ft, demand charge, power factor"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "00:10",
+     "title": "Data-quality agent",
+     "cap": "kWh x output x hour, tagged by tariff period.",
+     "flows": [
+      [
+       "ing",
+       "dq"
+      ],
+      [
+       "dq",
+       "ssot"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Data-quality agent",
+       "Meter gaps filled from buffer; units checked"
+      ],
+      [
+       "Data-quality agent",
+       "Energy dataset tagged On-Peak / Off-Peak"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:30",
+     "title": "Baseline agent",
+     "cap": "kWh vs output regression per system, IPMVP-style.",
+     "flows": [
+      [
+       "ssot",
+       "orch"
+      ],
+      [
+       "orch",
+       "a0"
+      ],
+      [
+       "ie",
+       "a0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Orchestrator",
+       "Daily run: baseline > alerts > peak forecast > schedules"
+      ],
+      [
+       "Baseline agent",
+       "kWh per good unit baseline updated per system"
+      ],
+      [
+       "IE expert",
+       "Output normaliser validated"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:32",
+     "title": "Waste alerts",
+     "cap": "Residual vs baseline and off-shift load rules.",
+     "flows": [
+      [
+       "a0",
+       "a1"
+      ],
+      [
+       "a1",
+       "p0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Alert agent",
+       "Compressor idle 02:00-05:00 drew load with no output"
+      ],
+      [
+       "Alert agent",
+       "2 chillers running together at low load"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:34",
+     "title": "Peak demand forecast",
+     "cap": "15-minute demand forecast against the demand charge.",
+     "flows": [
+      [
+       "a0",
+       "a2"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Peak agent",
+       "15-min demand forecast for today's On-Peak window"
+      ],
+      [
+       "Peak agent",
+       "Risk of new demand peak flagged"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "05:40",
+     "title": "Schedule agent inside signed limits",
+     "cap": "Run schedules and TOU load shifting within PE-signed pressure, temperature and start-up rules.",
+     "flows": [
+      [
+       "a1",
+       "a4"
+      ],
+      [
+       "a2",
+       "a4"
+      ],
+      [
+       "pe",
+       "lim"
+      ],
+      [
+       "lim",
+       "a4"
+      ],
+      [
+       "a4",
+       "p1"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Schedule agent",
+       "Compressor off-shift schedule + chiller staging proposed"
+      ],
+      [
+       "Limits guard",
+       "Minimum pressure, minimum temperature, start-up rules: all passed"
+      ],
+      [
+       "Schedule agent",
+       "Load shift to Off-Peak where the plan allows"
+      ]
+     ],
+     "gate": null,
+     "dur": 4800
+    },
+    {
+     "clock": "07:00",
+     "title": "Savings explained in baht",
+     "cap": "The LLM explains computed savings and cites the meters.",
+     "flows": [
+      [
+       "a4",
+       "a3"
+      ],
+      [
+       "a3",
+       "llm"
+      ],
+      [
+       "llm",
+       "p0"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "LLM gateway",
+       "Tariff and cost masked; routed to Claude via Bedrock"
+      ],
+      [
+       "Explain agent",
+       "Saving per schedule in baht, each figure cites its meter"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "08:00",
+     "title": "Human decision",
+     "cap": "The energy engineer approves before anything changes.",
+     "flows": [
+      [
+       "p1",
+       "owner"
+      ]
+     ],
+     "act": [],
+     "log": [],
+     "gate": {
+      "who": "Energy engineer",
+      "ask": "Approve compressor + chiller schedule?",
+      "opts": [
+       "Approve",
+       "Revise",
+       "Reject"
+      ],
+      "pick": 0,
+      "note": "Applied by hand, checked for 7 days"
+     },
+     "dur": 6000
+    },
+    {
+     "clock": "08:30",
+     "title": "Change made by a person",
+     "cap": "No write to the BMS. The engineer applies the schedule.",
+     "flows": [
+      [
+       "owner",
+       "wb"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Energy engineer",
+       "Schedule and setpoints applied at the controls"
+      ],
+      [
+       "Audit log",
+       "Change logged for before / after"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    },
+    {
+     "clock": "Day +7",
+     "title": "7-day check and learning loop",
+     "cap": "Saving verified against baseline without a quality hit; results roll into the annual report pack.",
+     "flows": [
+      [
+       "wb",
+       "p2"
+      ],
+      [
+       "p2",
+       "reg"
+      ],
+      [
+       "reg",
+       "a0"
+      ],
+      [
+       "p2",
+       "p3"
+      ]
+     ],
+     "act": [],
+     "log": [
+      [
+       "Result check",
+       "7-day before / after vs baseline"
+      ],
+      [
+       "Model registry",
+       "Outcome stored with model version; feeds annual report pack (due 31 Mar)"
+      ]
+     ],
+     "gate": null,
+     "dur": 4300
+    }
+   ]
+  }
+ }
+}

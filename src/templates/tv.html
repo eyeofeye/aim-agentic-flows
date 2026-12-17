@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRIS AIM · TV mode</title>{{head}}<style>
+:root{--bg:#05080f;--panel:#0c1524;--card:#0e1a2a;--line:#1c2a40;--fg:#e2ebfa;--muted:#94a3b8;--dim:#64748b;--cy:#22d3ee;--ye:#facc15;--gr:#34d399;--vi:#a78bfa;--or:#fb923c;--re:#f87171;--bl:#60a5fa}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font-family:"IBM Plex Sans Thai","IBM Plex Sans","Segoe UI",system-ui,sans-serif}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.g{font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif}
+header{position:absolute;left:0;right:0;top:0;height:52px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #111c2e;gap:16px}
+header .b{font-size:24px;font-weight:700}header .b span{color:var(--cy)}
+.live{display:flex;align-items:center;gap:8px;font-size:18px}.live i{width:10px;height:10px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:bl 2s infinite}
+@keyframes bl{50%{opacity:.35}}
+#clock{margin-left:auto;font-size:22px;color:var(--muted)}
+header button{background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.card{position:absolute;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:hidden}
+.card h5{margin:0;font-size:16px;font-weight:500;color:var(--muted)}
+.big{font-size:56px;font-weight:700;line-height:1.05;margin-top:4px}.big small{font-size:20px;color:var(--muted);font-weight:500;margin-left:6px}
+.sub{font-size:15px;color:var(--muted);margin-top:6px}
+#stagebox{position:absolute;left:436px;top:62px;width:1018px;height:850px;background:#070b16;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#stagebox iframe{position:absolute;left:0;top:0;width:1680px;height:620px;border:0;transform-origin:0 0;background:transparent}
+#solhead{position:absolute;left:22px;top:16px;right:22px;display:flex;align-items:baseline;gap:14px;z-index:2}
+#solhead .n{font-size:34px;font-weight:700}#solhead .n:before{content:"";display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--ye);margin-right:12px;vertical-align:5px;box-shadow:0 0 12px var(--ye)}
+#solhead .p{font-size:15px;letter-spacing:2px;color:var(--cy);font-weight:700}
+#solhead .c{margin-left:auto;font-size:22px;color:var(--cy)}
+#now{position:absolute;left:22px;right:22px;top:476px}
+#now .k{font-size:14px;letter-spacing:2px;color:var(--dim)}#now .t{font-size:30px;font-weight:700;margin-top:2px}#now .s{font-size:17px;color:var(--muted);margin-top:4px}
+#log{position:absolute;left:22px;right:22px;top:600px;bottom:16px;font-family:"IBM Plex Mono",Menlo,monospace;font-size:16px;line-height:1.75}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:fi .5s}#log b{font-weight:700}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+#prog{position:absolute;left:0;bottom:0;height:4px;background:var(--ye);box-shadow:0 0 10px var(--ye);transition:width .6s}
+.sl{margin-top:12px}.sl .r{padding:9px 0;border-bottom:1px solid #15223a}.sl .r:last-child{border:0}
+.sl .nm{font-size:19px;font-weight:700}.sl .nm i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;vertical-align:2px}
+.pill{font-size:12px;border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:3px;font-weight:600}
+.sl .d{font-size:14.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+#gatebox .st{font-size:28px;font-weight:700;margin-top:10px}#gatebox .q{font-size:16px;color:var(--muted);margin-top:6px}
+.strip{position:absolute;top:922px;height:126px;width:228px}
+.strip .big{font-size:21px;margin-top:6px;white-space:nowrap}.strip .sub{font-size:13.5px}
+.strip.cur{border-color:color-mix(in srgb,var(--ye) 60%,#1c2a40);box-shadow:0 0 24px -8px var(--ye)}
+.strip .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--ye);transition:width .6s}
+#foot{position:absolute;left:18px;bottom:6px;font-size:12px;color:var(--dim)}
+</style></head><body><div id="tv">
+<header><div class="b g">IRIS <span>AIM</span></div><div class="live"><i></i><span>Demo run · 5 solutions in a loop</span></div>
+<div id="clock" class="g"></div><button id="fs">⛶ Full screen</button><a href="index.html"><button>Exit</button></a></header>
+<div class="card" style="left:14px;top:62px;width:410px;height:150px"><h5>Data sources read</h5><div class="big g" id="t1" style="color:var(--ye)">0</div><div class="sub">read-only, outbound from the factory</div></div>
+<div class="card" style="left:14px;top:222px;width:200px;height:150px"><h5>AI agents run</h5><div class="big g" id="t2" style="color:var(--vi)">0</div></div>
+<div class="card" style="left:224px;top:222px;width:200px;height:150px"><h5>Human decisions</h5><div class="big g" id="t3" style="color:var(--gr)">0</div></div>
+<div class="card" style="left:14px;top:382px;width:200px;height:150px"><h5>Machine writes</h5><div class="big g" id="t4" style="color:var(--cy)">0</div><div class="sub" id="t4s">by design</div></div>
+<div class="card" style="left:224px;top:382px;width:200px;height:150px"><h5>Step</h5><div class="big g" id="t5">0<small>/ 0</small></div></div>
+<div class="card" style="left:14px;top:542px;width:410px;height:370px"><h5>Decision owner</h5><div class="big g" id="t6" style="font-size:30px;margin-top:8px"></div><div class="sub" id="t6s"></div>
+<h5 style="margin-top:22px">Cadence</h5><div class="sub" id="t7" style="font-size:16px;color:var(--fg)"></div>
+<h5 style="margin-top:22px">Write-back</h5><div class="sub" id="t8" style="font-size:15px"></div></div>
+<div id="stagebox"><div id="solhead"><span class="p" id="sp"></span><span class="n g" id="sn"></span><span class="c g" id="sc"></span></div>
+<iframe id="fr" title="solution animation"></iframe>
+<div id="now"><div class="k" id="nk"></div><div class="t g" id="nt"></div><div class="s" id="ns"></div></div><div id="log"></div><div id="prog"></div></div>
+<div class="card" style="left:1466px;top:62px;width:440px;height:610px"><h5>AI summary <span class="pill" style="background:#0f3a2c;color:var(--gr)">running</span></h5><div class="sl" id="sl"></div></div>
+<div class="card" id="gatebox" style="left:1466px;top:682px;width:440px;height:230px"><h5>Human gate</h5><div class="st" id="gs" style="color:var(--gr)">✓ No decision pending</div><div class="q" id="gq"></div></div>
+<div id="strips"></div>
+<div id="foot">Example values from the AIM demo, not measured results · Press F for full screen</div>
+</div><script>
+const S={{sols}};
+const $=s=>document.querySelector(s);const tv=$('#tv');
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);tv.style.transform=`scale(${k})`;tv.style.left=((innerWidth-1920*k)/2)+'px';tv.style.top=((innerHeight-1080*k)/2)+'px';
+ const b=$('#stagebox');const f=$('#fr');const s=b.clientWidth/1680;f.style.transform=`scale(${s})`;f.style.top='70px'}
+addEventListener('resize',fit);
+function clock(){const d=new Date();$('#clock').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('en-GB')}
+setInterval(clock,1000);clock();
+$('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')$('#fs').click();if(e.key==='ArrowRight')go(cur+1)});
+const COLS=['#facc15','#22d3ee','#34d399','#a78bfa','#fb923c'];
+$('#strips').innerHTML=S.map((s,i)=>`<div class="card strip" id="st${i}" style="left:${14+i*(228+10)}px"><h5>${s.no} · ${s.pillar}</h5><div class="big g" style="color:${COLS[i]}">${s.name}</div><div class="sub">${s.steps} steps · ${s.owner}</div><div class="bar" id="sb${i}" style="width:0"></div></div>`).join('')
+ +`<div class="card strip" style="left:${14+5*238}px;width:704px"><h5>Guardrails in every run</h5><div class="sub" style="font-size:15.5px;color:var(--fg);margin-top:8px;line-height:1.5">Limits signed by the process engineer · IE expert reviews models and routines · AI proposes, people decide · only Yield Intelligence writes to a machine (hold bin)</div></div>`;
+let cur=-1,guard=null;
+function summary(){$('#sl').innerHTML=S.map((s,i)=>{const st=i<cur?['done','#0f3a2c','var(--gr)']:i===cur?['running','#3a300a','var(--ye)']:['queued','#16233a','var(--muted)'];
+ return `<div class="r"><div class="nm"><i style="background:${COLS[i]}"></i>${s.name}<span class="pill" style="background:${st[1]};color:${st[2]}">${st[0]}</span></div><div class="d">${s.one}</div></div>`}).join('')}
+function go(i){cur=((i%S.length)+S.length)%S.length;const s=S[cur];summary();
+ S.forEach((x,j)=>{$('#st'+j).classList.toggle('cur',j===cur);$('#sb'+j).style.width=j<cur?'100%':'0'});
+ $('#sp').textContent=s.no+' · '+s.pillar.toUpperCase();$('#sn').textContent=s.name;$('#sc').textContent='';
+ $('#t6').textContent=s.owner;$('#t6s').textContent=s.owner_what;$('#t7').textContent=s.cadence;$('#t8').textContent=s.writeback;
+ $('#t4s').textContent=s.machine?'hold bin only':'by design';$('#t4').style.color=s.machine?'var(--re)':'var(--cy)';
+ $('#log').innerHTML='';$('#gs').textContent='✓ No decision pending';$('#gs').style.color='var(--gr)';$('#gq').textContent='';
+ $('#fr').src=s.file+'?embed=1';fit();clearTimeout(guard);guard=setTimeout(()=>go(cur+1),s.ms+15000)}
+const HX={limits:'#fb923c',llm:'#fde047','ie expert':'#f472b6',registry:'#93c5fd','hold bin':'#f87171'};
+function wc(w){w=w.toLowerCase();for(const k in HX)if(w.includes(k))return HX[k];if(/agent|orchestrator|copilot|solver/.test(w))return'#a78bfa';
+ if(/edge|connector|sensor|intake|drop/.test(w))return'#22d3ee';return'#34d399'}
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.aim||S[cur].id!==m.id)return;
+ if(m.done){go(cur+1);return}
+ $('#sc').textContent=m.clock;$('#nk').textContent=`STEP ${m.step+1} / ${m.n}`;$('#nt').textContent=m.title;$('#ns').textContent=m.cap;
+ $('#t1').textContent=m.k[0];$('#t2').textContent=m.k[1];$('#t3').textContent=m.k[2];$('#t4').textContent=m.k[3];
+ $('#t5').innerHTML=`${m.step+1}<small>/ ${m.n}</small>`;$('#prog').style.width=((m.step+1)/m.n*100)+'%';$('#sb'+cur).style.width=((m.step+1)/m.n*100)+'%';
+ const L=$('#log');m.log.forEach(([w,t],j)=>setTimeout(()=>{const d=document.createElement('div');d.innerHTML=`<span style="color:#64748b">[${esc(m.clock)}]</span> <b style="color:${wc(w)}">${esc(w)}</b> ${esc(t)}`;L.appendChild(d);while(L.children.length>6)L.firstChild.remove()},j*900));
+ if(m.gate){$('#gs').textContent='● Waiting: '+m.gate.who;$('#gs').style.color='var(--ye)';$('#gq').textContent=m.gate.ask;
+  setTimeout(()=>{$('#gs').textContent='✓ '+m.gate.opts[m.gate.pick]+' · '+m.gate.who;$('#gs').style.color='var(--gr)'},2600)}});
+go(0);
+</script></body></html>

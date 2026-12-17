@@ -1,0 +1,57 @@
+{
+  "unit": "build_anim.py",
+  "files": 1,
+  "fingerprint": "ed5e5f9f3f2a391d",
+  "file_sha256": {
+    "build_anim.py": "6a7049193cd5c7034b1112c6aabeecf3d5c9245b42351a14a058c363f8e80ac7"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Etc/UTC"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 531,
+  "cases_hash": "d94ec464ecbf2d00",
+  "coverage": {
+    "lines": 104,
+    "reached": 66,
+    "files": [
+      {
+        "file": "build_anim.py",
+        "lines": 104,
+        "reached": 66,
+        "missed": "25-27, 78, 85-97, 99-101, 104-112, 118-125, 128"
+      }
+    ]
+  },
+  "generated": 531,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.13.18"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      ".",
+      "--inputs",
+      "/tmp/ra_py/inputs.jsonl"
+    ],
+    "cwd": "."
+  }
+}

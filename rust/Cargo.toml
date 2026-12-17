@@ -1,0 +1,8 @@
+[package]
+name = "aim-anim-builder"
+version = "0.1.0"
+edition = "2021"
+description = "Rust builder for the IRIS AIM solution animations (port of src/build_anim.py)"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
