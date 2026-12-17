@@ -41,6 +41,20 @@ pub fn fill(t: &str, kv: &[(&str, &str)]) -> String {
     out
 }
 
+/// Standard base64 with padding (same as Python `base64.b64encode`).
+pub fn base64(data: &[u8]) -> String {
+    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    for c in data.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        out.push(A[(n >> 18) as usize & 63] as char);
+        out.push(A[(n >> 12) as usize & 63] as char);
+        out.push(if c.len() > 1 { A[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if c.len() > 2 { A[n as usize & 63] as char } else { '=' });
+    }
+    out
+}
+
 pub fn dumps(v: &Value) -> String {
     serde_json::to_string(v).expect("json")
 }
@@ -199,7 +213,9 @@ impl Builder {
         let pal = &self.themes[theme];
         let css_file = s(&pal["css_file"]);
         let theme_css = if css_file.is_empty() { String::new() } else { self.tpl(css_file) };
-        let (css, js, page) = (self.tpl("base.css"), self.tpl("engine.js"), self.tpl("page.html"));
+        let (css, page) = (self.tpl("base.css"), self.tpl("page.html"));
+        let glue = fs::read_to_string(self.src.join("wasm/aim_engine.js")).map_err(|e| format!("wasm glue: {e}"))?;
+        let b64 = base64(&fs::read(self.src.join("wasm/aim_engine_bg.wasm")).map_err(|e| format!("wasm: {e}"))?);
         fs::create_dir_all(out).map_err(|e| e.to_string())?;
         let mut cards = String::new();
         for sol in self.data["SOL"].as_array().expect("SOL") {
@@ -207,9 +223,10 @@ impl Builder {
             let cfg = build_config(sol, &self.data["SCEN"][id], pal)?;
             let machine = sol["machine_write"].as_bool().unwrap();
             let mcol = if machine { s(&pal["hex"]["machine"]) } else { s(&pal["hex"]["edge"]) };
-            let cfg_s = dumps(&cfg);
+            let cfg_s = dumps(&cfg).replace("</", "<\\/");
             let html = fill(&page, &[("name", s(&sol["name"])), ("head", s(&pal["head"])), ("css", &css), ("theme_css", &theme_css),
-                ("js", &js), ("cfg", &cfg_s), ("mcol", mcol), ("mnote", if machine { " · hold bin" } else { "" })]);
+                ("cfg", &cfg_s), ("mcol", mcol), ("mnote", if machine { " · hold bin" } else { "" }),
+                ("wasm_glue", &glue), ("wasm_b64", &b64)]);
             Self::write(&out.join(file_name(sol)), &html);
             cards.push_str(&format!(
                 "<a class=\"card\" href=\"{}\"><img src=\"preview/{}.png\" alt=\"\"><div class=\"c\"><span class=\"p\">{} · {}</span><br><b>{}</b><div>{}</div><div style=\"margin-top:8px;color:#3ee0b8\">▶ Open animation</div></div></a>",
@@ -258,6 +275,14 @@ mod tests {
     fn rounding_matches_python_floor_half() {
         assert_eq!(rnd(2.5), 3);
         assert_eq!(rnd(3.49), 3);
+    }
+    #[test]
+    fn base64_matches_python() {
+        assert_eq!(base64(b""), "");
+        assert_eq!(base64(b"f"), "Zg==");
+        assert_eq!(base64(b"fo"), "Zm8=");
+        assert_eq!(base64(b"foo"), "Zm9v");
+        assert_eq!(base64(&[0xff, 0xfe, 0x00, 0x10]), "//4AEA==");
     }
     #[test]
     fn short_cuts_at_last_space() {

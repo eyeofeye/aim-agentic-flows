@@ -7,7 +7,7 @@ Reads data/solutions.json + data/themes.json + templates/, writes:
   OUT/tv.html                                      (TV mode: all 5 solutions in a loop)
 The Rust builder in ../rust/ must produce byte-identical output.
 """
-import json, math, os, sys
+import base64, json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 1680, 960
@@ -84,14 +84,18 @@ def build_config(s, sc, pal):
 def render_theme(data, themes, theme, out, links):
     pal = themes[theme]
     theme_css = tpl(pal["css_file"]) if pal["css_file"] else ""
-    css, js, page = tpl("base.css"), tpl("engine.js"), tpl("page.html")
+    css, page = tpl("base.css"), tpl("page.html")
+    with open(os.path.join(HERE, "wasm", "aim_engine.js"), encoding="utf-8") as f:
+        glue = f.read()
+    with open(os.path.join(HERE, "wasm", "aim_engine_bg.wasm"), "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
     os.makedirs(out, exist_ok=True)
     cards = []
     for s in data["SOL"]:
         cfg = build_config(s, data["SCEN"][s["id"]], pal)
-        html = fill(page, name=s["name"], head=pal["head"], css=css, theme_css=theme_css, js=js, cfg=dumps(cfg),
+        html = fill(page, name=s["name"], head=pal["head"], css=css, theme_css=theme_css, cfg=dumps(cfg).replace("</", "<\\/"),
                     mcol=pal["hex"]["machine"] if s["machine_write"] else pal["hex"]["edge"],
-                    mnote=" · hold bin" if s["machine_write"] else "")
+                    mnote=" · hold bin" if s["machine_write"] else "", wasm_glue=glue, wasm_b64=b64)
         with open(os.path.join(out, file_name(s)), "w", encoding="utf-8") as f:
             f.write(html)
         cards.append('<a class="card" href="%s"><img src="preview/%s.png" alt=""><div class="c"><span class="p">%s · %s</span><br><b>%s</b><div>%s</div>'

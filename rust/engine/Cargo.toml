@@ -1,0 +1,26 @@
+[package]
+name = "aim-engine"
+version = "0.1.0"
+edition = "2021"
+description = "IRIS AIM solution animation engine, Rust compiled to WebAssembly"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+wasm-bindgen = "=0.2.130"
+js-sys = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dependencies.web-sys]
+version = "0.3"
+features = ["Window", "Document", "Element", "HtmlElement", "Node", "NodeList", "CssStyleDeclaration", "DomTokenList",
+  "Location", "UrlSearchParams", "KeyboardEvent", "Event", "EventTarget", "SvgElement", "SvgGeometryElement", "SvgPathElement",
+  "SvgPoint", "Performance", "HtmlCollection"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

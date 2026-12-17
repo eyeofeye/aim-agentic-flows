@@ -11,4 +11,5 @@
 <div id="rules"></div></div>
 <div id="gate"></div>
 <div id="foot">IRIS AIM · Example values from the AIM demo, not measured results · Stack is an IRIS recommendation · Space = pause, arrows = step</div>
-</div></div><script>const CFG={{cfg}};{{js}}</script></body></html>
+</div></div><script type="application/json" id="cfg">{{cfg}}</script><script>{{wasm_glue}}
+(function(){const b=atob("{{wasm_b64}}"),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);wasm_bindgen.initSync({module:u})})();</script></body></html>
