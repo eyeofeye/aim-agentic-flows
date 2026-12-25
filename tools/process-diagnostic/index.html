@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRIS AIM Tool 2 — Process Diagnostic Plan &amp; CEO-Ready Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="mode-sample">
+  <a class="skip-link" href="#main-content">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <div class="app-shell">
+    <!-- Persistent Left Navigation (Desktop 1440px) / Top Bar (Tablet 768px) -->
+    <aside class="sidebar" aria-label="เมนูเทมเพลต AIM Tool 2">
+      <div class="sidebar-brand">
+        <div class="iris-wordmark iris-wordmark--light" aria-label="IRIS">IRIS</div>
+        <div class="sidebar-product">
+          <span class="badge-aim">AIM · LAB 2</span>
+          <div class="sidebar-title">Process Diagnostic</div>
+          <div class="sidebar-sub">ชุดฟอร์มลงพื้นที่หน้างาน &amp; รายงานผู้บริหาร</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="รายการแบบฟอร์ม T01–T05">
+        <a href="#t01-intake" class="nav-item" data-route="t01-intake">
+          <span class="nav-code">T01</span>
+          <span class="nav-text">
+            <strong>Pre-Visit Intake</strong>
+            <small>แบบสอบถามก่อนลงหน้างาน</small>
+          </span>
+        </a>
+        <a href="#t02-runbook" class="nav-item" data-route="t02-runbook">
+          <span class="nav-code">T02</span>
+          <span class="nav-text">
+            <strong>Site Visit Runbook</strong>
+            <small>แผนลงพื้นที่ 1–2 วัน</small>
+          </span>
+        </a>
+        <a href="#t03-process-loss" class="nav-item" data-route="t03-process-loss">
+          <span class="nav-code">T03</span>
+          <span class="nav-text">
+            <strong>Process &amp; Loss Map</strong>
+            <small>ผังกระบวนการและจุดสูญเสีย</small>
+          </span>
+        </a>
+        <a href="#t04-equipment-data" class="nav-item" data-route="t04-equipment-data">
+          <span class="nav-code">T04</span>
+          <span class="nav-text">
+            <strong>Equipment &amp; Data</strong>
+            <small>ทะเบียนเครื่องจักรและข้อมูล</small>
+          </span>
+        </a>
+        <a href="#t05-ceo-report" class="nav-item nav-item--executive" data-route="t05-ceo-report">
+          <span class="nav-code">T05</span>
+          <span class="nav-text">
+            <strong>CEO-Ready Report</strong>
+            <small>รายงานสรุปสำหรับผู้บริหาร</small>
+          </span>
+        </a>
+      </nav>
+
+      <div class="sidebar-meta">
+        <div class="sidebar-meta-row">
+          <span>เวอร์ชัน</span>
+          <strong>v0.1 · ร่าง (25 ธ.ค. 2026)</strong>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>รูปแบบ</span>
+          <strong>A4 พร้อมพิมพ์ / PDF</strong>
+        </div>
+        <div class="sidebar-meta-row">
+          <span>สถานะ Tool 3</span>
+          <strong class="pill-paused">หยุดรอ (Paused)</strong>
+        </div>
+        <p class="sidebar-disclaimer">สีและตัวอักษรแบรนด์ IRIS เป็นข้อมูลชั่วคราว (PROVISIONAL) เพื่อการตรวจแบบเท่านั้น</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Sticky Utility Toolbar (hidden on print) -->
+      <header class="toolbar" aria-label="แถบเครื่องมือแบบฟอร์ม">
+        <div class="toolbar-left">
+          <div class="toolbar-breadcrumb">
+            <span class="iris-wordmark iris-wordmark--dark iris-wordmark--xs print-hidden">IRIS</span>
+            <span class="toolbar-sep" aria-hidden="true">/</span>
+            <span id="toolbar-doc-code" class="toolbar-code">T01</span>
+            <span id="toolbar-doc-title" class="toolbar-title">Pre-Visit Intake</span>
+          </div>
+          <span id="data-mode-badge" class="mode-badge mode-badge--sample" role="status" aria-live="polite">
+            <span class="mode-dot" aria-hidden="true"></span>
+            <span id="data-mode-badge-text">ข้อมูลตัวอย่าง / Sample data</span>
+          </span>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="segmented-toggle" role="group" aria-label="สลับโหมดข้อมูลแบบฟอร์ม">
+            <button type="button" id="btn-mode-sample" class="seg-btn is-active" aria-pressed="true">
+              แสดงข้อมูลตัวอย่าง
+            </button>
+            <button type="button" id="btn-mode-blank" class="seg-btn" aria-pressed="false">
+              เคลียร์ฟอร์มว่าง
+            </button>
+          </div>
+
+          <button type="button" id="btn-print" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span>พิมพ์ / บันทึก PDF (A4)</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Printable Content Area -->
+      <main id="main-content" class="main-content" tabindex="-1">
+        <!-- Print-only Running Header -->
+        <div class="print-running-header" aria-hidden="true">
+          <div class="print-rh-left">
+            <span class="iris-wordmark iris-wordmark--dark iris-wordmark--sm">IRIS</span>
+            <span class="print-rh-divider">|</span>
+            <span id="print-doc-label">AIM Lab 2 · Process Diagnostic</span>
+          </div>
+          <div class="print-rh-right" id="print-mode-label">ข้อมูลตัวอย่าง / Sample data</div>
+        </div>
+
+        <!-- Template View Container -->
+        <article id="sheet-root" class="sheet" aria-live="off"></article>
+
+        <!-- Persistent Provisional Footer (screen & print) -->
+        <footer class="provisional-footer">
+          <div class="footer-brand">
+            <span class="iris-wordmark iris-wordmark--dark iris-wordmark--xs">IRIS</span>
+            <span>AI for Manufacturing (AIM) — Tool 2 Process Diagnostic Templates</span>
+          </div>
+          <p class="footer-note">
+            สีและตัวอักษรแบรนด์ IRIS เป็นข้อมูลชั่วคราว (PROVISIONAL) — ยังไม่มีไฟล์โลโก้หรือ Brand Guideline อย่างเป็นทางการ · ข้อมูลตัวเลขที่แสดงเป็นข้อมูลตัวอย่างเพื่อการสาธิต ไม่ใช่ผลลัพธ์ที่รับประกัน
+          </p>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast feedback for actions -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

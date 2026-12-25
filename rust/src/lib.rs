@@ -13,6 +13,8 @@ const BOT: f64 = 744.0;
 
 pub const LINKS_ROOT: &str = "<a class=\"lk\" href=\"tv.html\">▶ TV mode (all 5 in a loop)</a><a class=\"lk\" href=\"electric/index.html\">Electric theme</a>";
 pub const LINKS_ELEC: &str = "<a class=\"lk\" href=\"../tv.html\">▶ TV mode (all 5 in a loop)</a><a class=\"lk\" href=\"../index.html\">Navy theme</a>";
+pub const TOOLS_ROOT: &str = "<div class=\"k\" style=\"margin-top:32px\">IRIS AIM · TOOLS</div><p class=\"s\">Static planning tools for factory AI readiness and process diagnostics.</p><div class=\"links\"><a class=\"lk\" href=\"./tools/readiness-card/\">Tool 1: AI Readiness for Factory Card</a><a class=\"lk\" href=\"./tools/process-diagnostic/\">Tool 2: Process Diagnostic Plan</a></div>";
+pub const TOOLS_ELEC: &str = "";
 
 /// Python `int(math.floor(v + 0.5))`.
 pub fn rnd(v: f64) -> i64 {
@@ -209,7 +211,7 @@ impl Builder {
         fs::write(path, body).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     }
 
-    pub fn render_theme(&self, theme: &str, out: &Path, links: &str) -> Result<(), String> {
+    pub fn render_theme(&self, theme: &str, out: &Path, links: &str, tools: &str) -> Result<(), String> {
         let pal = &self.themes[theme];
         let css_file = s(&pal["css_file"]);
         let theme_css = if css_file.is_empty() { String::new() } else { self.tpl(css_file) };
@@ -232,7 +234,7 @@ impl Builder {
                 "<a class=\"card\" href=\"{}\"><img src=\"preview/{}.png\" alt=\"\"><div class=\"c\"><span class=\"p\">{} · {}</span><br><b>{}</b><div>{}</div><div style=\"margin-top:8px;color:#3ee0b8\">▶ Open animation</div></div></a>",
                 file_name(sol), id, s(&sol["no"]), s(&sol["pillar"]).to_uppercase(), s(&sol["name"]), s(&sol["one"])));
         }
-        Self::write(&out.join("index.html"), &fill(&self.tpl("index.html"), &[("cards", &cards), ("links", links)]));
+        Self::write(&out.join("index.html"), &fill(&self.tpl("index.html"), &[("cards", &cards), ("links", links), ("tools", tools)]));
         Ok(())
     }
 
@@ -261,8 +263,8 @@ impl Builder {
     }
 
     pub fn build_all(&self, out: &Path) -> Result<(), String> {
-        self.render_theme("navy", out, LINKS_ROOT)?;
-        self.render_theme("electric", &out.join("electric"), LINKS_ELEC)?;
+        self.render_theme("navy", out, LINKS_ROOT, TOOLS_ROOT)?;
+        self.render_theme("electric", &out.join("electric"), LINKS_ELEC, TOOLS_ELEC)?;
         self.render_tv(out);
         Ok(())
     }

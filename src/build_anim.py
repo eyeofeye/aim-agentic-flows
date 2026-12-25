@@ -81,7 +81,7 @@ def build_config(s, sc, pal):
                 nodes=nodes, zones=zones, steps=sc["steps"], gates=[dict(k=g[0], v=g[1]) for g in s["gates"]],
                 pal=dict(hex=pal["hex"], tier=pal["tier"]), W=W, H=H)
 
-def render_theme(data, themes, theme, out, links):
+def render_theme(data, themes, theme, out, links, tools=""):
     pal = themes[theme]
     theme_css = tpl(pal["css_file"]) if pal["css_file"] else ""
     css, page = tpl("base.css"), tpl("page.html")
@@ -102,7 +102,7 @@ def render_theme(data, themes, theme, out, links):
                      '<div style="margin-top:8px;color:#3ee0b8">▶ Open animation</div></div></a>'
                      % (file_name(s), s["id"], s["no"], s["pillar"].upper(), s["name"], s["one"]))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(fill(tpl("index.html"), cards="".join(cards), links=links))
+        f.write(fill(tpl("index.html"), cards="".join(cards), links=links, tools=tools))
 
 def render_tv(data, themes, out):
     sols = []
@@ -117,14 +117,21 @@ def render_tv(data, themes, out):
 
 LINKS_ROOT = '<a class="lk" href="tv.html">▶ TV mode (all 5 in a loop)</a><a class="lk" href="electric/index.html">Electric theme</a>'
 LINKS_ELEC = '<a class="lk" href="../tv.html">▶ TV mode (all 5 in a loop)</a><a class="lk" href="../index.html">Navy theme</a>'
+TOOLS_ROOT = ('<div class="k" style="margin-top:32px">IRIS AIM · TOOLS</div>'
+              '<p class="s">Static planning tools for factory AI readiness and process diagnostics.</p>'
+              '<div class="links">'
+              '<a class="lk" href="./tools/readiness-card/">Tool 1: AI Readiness for Factory Card</a>'
+              '<a class="lk" href="./tools/process-diagnostic/">Tool 2: Process Diagnostic Plan</a>'
+              '</div>')
+TOOLS_ELEC = ""
 
 def main(out):
     with open(os.path.join(HERE, "data", "solutions.json"), encoding="utf-8") as f:
         data = json.load(f)
     with open(os.path.join(HERE, "data", "themes.json"), encoding="utf-8") as f:
         themes = json.load(f)
-    render_theme(data, themes, "navy", out, LINKS_ROOT)
-    render_theme(data, themes, "electric", os.path.join(out, "electric"), LINKS_ELEC)
+    render_theme(data, themes, "navy", out, LINKS_ROOT, TOOLS_ROOT)
+    render_theme(data, themes, "electric", os.path.join(out, "electric"), LINKS_ELEC, TOOLS_ELEC)
     render_tv(data, themes, out)
     print("built", out)
 

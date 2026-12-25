@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IRIS AIM Tool 1 (Lab 1) — การ์ดความพร้อม AI ของโรงงาน (ข้อมูลตัวอย่าง)</title>
+  <meta name="description" content="UI/UX mockup — AI Readiness for Factory Card (sample data only)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">ข้ามไปเนื้อหาหลัก / Skip to content</a>
+
+  <!-- Inline SVG icon sprite (no external assets) -->
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-tier-dg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5.6 12.6l3 3L14.8 9"/><path d="M11.6 15.4l.3.3L18.4 9"/></symbol>
+    <symbol id="i-tier-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+    <symbol id="i-tier-y" viewBox="0 0 24 24"><path d="M12 3.2L21.6 20H2.4z"/><path d="M12 9.6v4.6"/><circle cx="12" cy="17" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-tier-r" viewBox="0 0 24 24"><path d="M8 2.6h8L21.4 8v8L16 21.4H8L2.6 16V8z"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-tier-p" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="3.2 2.4"/><path d="M12 7v5.2l3.2 2"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.6-3.4 8-8 9-4.6-1-8-4.4-8-9V6z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.8"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-question" viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.1 2.6c-.9.4-1.3 1-1.3 2v.6"/><circle cx="12" cy="17.6" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.7M20 4v4.7h-4.7M20 12a8 8 0 0 1-13.7 5.6L4 15.3M4 20v-4.7h4.7"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="1.5"/><path d="M8.5 7h7M8.5 11h7M8.5 15h4"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M6.5 4.5v2M5.5 5.5h2M19.5 15v2M18.5 16h2"/></symbol>
+  </svg>
+
+  <header class="appbar">
+    <div class="appbar__inner">
+      <a class="brand" href="#input" aria-label="IRIS AIM Tool 1 — หน้าหลัก">
+        <span class="wordmark" aria-hidden="true">IRIS</span>
+        <span class="brand__divider" aria-hidden="true"></span>
+        <span class="brand__text">
+          <span class="brand__title">การ์ดความพร้อม AI ของโรงงาน (Lab 1)</span>
+          <span class="brand__sub">AIM Tool 1 · AI Readiness for Factory Card · schema v0.2.0</span>
+        </span>
+      </a>
+      <span class="sample-badge" title="ข้อมูลทั้งหมดในหน้านี้เป็นข้อมูลสมมติ">ข้อมูลตัวอย่าง / Sample data</span>
+      <nav class="tabs" aria-label="มุมมอง / Views">
+        <a class="tab" href="#input" data-view="input">
+          <svg class="ic" aria-hidden="true"><use href="#i-wand"/></svg>
+          <span>กรอกข้อมูล <span class="tab__en">Input</span></span>
+        </a>
+        <a class="tab" href="#card" data-view="card">
+          <svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>
+          <span>การ์ด A4 <span class="tab__en">Scorecard</span></span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= VIEW 1: ASSESSMENT INPUT ================= -->
+    <section id="view-input" class="view" aria-labelledby="h-input" data-view-panel="input">
+      <div class="view-head">
+        <div class="view-head__text">
+          <p class="eyebrow">สำหรับที่ปรึกษา IRIS · For IRIS consultants</p>
+          <h1 id="h-input" tabindex="-1">แบบประเมินความพร้อม AI <span class="h-en">Assessment Input</span></h1>
+          <p class="lede">ให้คะแนน 6 มิติตามเกณฑ์ 0–4 ตรวจเงื่อนไขตัดสิทธิ์และเงื่อนไขจำกัด แล้วผลจะคำนวณใหม่ทันทีทั้งแผงสรุปและการ์ด A4</p>
+        </div>
+        <div class="presetbar" role="group" aria-labelledby="preset-label-input">
+          <span class="presetbar__label" id="preset-label-input">สลับตัวอย่าง <span class="muted">Preset</span></span>
+          <div class="presetbar__btns" data-preset-host="input"></div>
+          <span class="modified-chip" data-modified hidden>แก้ไขจากตัวอย่างแล้ว · Edited</span>
+        </div>
+      </div>
+
+      <div class="input-layout">
+        <div class="input-col">
+
+          <!-- 1. Factory profile -->
+          <section class="panel" aria-labelledby="h-profile">
+            <header class="panel__head">
+              <span class="step-no" aria-hidden="true">1</span>
+              <div>
+                <h2 id="h-profile">ข้อมูลโรงงาน <span class="h-en">Factory profile</span></h2>
+                <p class="panel__desc">ใช้ชื่อสมมติเท่านั้น — ห้ามใส่ชื่อบุคคลในช่องข้อความ (ใช้รหัสบทบาทแทน ตาม PDPA)</p>
+              </div>
+              <span class="sample-badge sample-badge--sm">ข้อมูลตัวอย่าง</span>
+            </header>
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-plant_name">ชื่อโรงงาน <span class="muted">Plant name</span></label>
+                <input id="f-plant_name" type="text" data-profile="plant_name" maxlength="80" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-plant_code">รหัสโรงงาน <span class="muted">Plant code</span></label>
+                <input id="f-plant_code" type="text" data-profile="plant_code" maxlength="12" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-industry">อุตสาหกรรม <span class="muted">Industry</span></label>
+                <input id="f-industry" type="text" data-profile="industry" maxlength="80" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-target_line">สายการผลิตเป้าหมาย <span class="muted">Target line</span></label>
+                <input id="f-target_line" type="text" data-profile="target_line" maxlength="60" autocomplete="off">
+              </div>
+              <div class="field field--wide">
+                <label for="f-problem_th">โจทย์ปัญหา <span class="muted">Problem statement</span></label>
+                <textarea id="f-problem_th" rows="2" data-profile="problem_th" maxlength="200"></textarea>
+              </div>
+              <div class="field">
+                <label for="f-candidate_solution">โซลูชัน AIM ที่พิจารณา <span class="muted">Candidate solution</span></label>
+                <select id="f-candidate_solution" data-profile="candidate_solution"></select>
+              </div>
+              <div class="field">
+                <label for="f-assessment_date">วันที่ประเมิน <span class="muted">Assessment date</span></label>
+                <input id="f-assessment_date" type="date" data-profile="assessment_date">
+              </div>
+              <div class="field">
+                <label for="f-intake_method">วิธีเก็บข้อมูล <span class="muted">Method</span></label>
+                <select id="f-intake_method" data-profile="intake_method"></select>
+              </div>
+              <div class="field">
+                <label for="f-filled_by">ผู้กรอกแบบประเมิน <span class="muted">Filled by</span></label>
+                <select id="f-filled_by" data-profile="filled_by"></select>
+              </div>
+              <div class="field">
+                <label for="f-event_ref">รหัสงาน/รอบประเมิน <span class="muted">Event ref</span></label>
+                <input id="f-event_ref" type="text" data-profile="event_ref" maxlength="80" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-assessor_ref">รหัสผู้ประเมิน <span class="muted">Assessor ref</span></label>
+                <input id="f-assessor_ref" type="text" data-profile="assessor_ref" maxlength="40" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="f-reviewer_ref">รหัสผู้ทบทวน <span class="muted">Reviewer ref</span></label>
+                <input id="f-reviewer_ref" type="text" data-profile="reviewer_ref" maxlength="40" autocomplete="off" placeholder="ยังไม่ทบทวน">
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Optional grant conditions (OFF by default) -->
+          <section class="panel panel--grant" aria-labelledby="h-grant">
+            <div class="grant-toggle">
+              <div class="grant-toggle__text">
+                <h2 id="h-grant">บริบทโครงการ PMU-B (ถ้ามี) <span class="h-en">program_context = pmu_b (optional)</span></h2>
+                <p class="panel__desc">ปิดไว้เป็นค่าเริ่มต้น — การ์ดยึดเส้นทาง IRIS AIM เป็นหลัก เปิดเฉพาะเมื่อโรงงานจะยื่นขอทุน บพค. (PMU-B)</p>
+              </div>
+              <button type="button" class="switch" role="switch" id="grant-switch" aria-checked="false" aria-controls="grant-body" aria-labelledby="h-grant">
+                <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+                <span class="switch__label" data-switch-label>ปิด · Off</span>
+              </button>
+            </div>
+            <div id="grant-body" class="grant-body" hidden>
+              <div class="grant-dq" id="grant-dq-host"></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="f-ref_status">ผลประเมินความพร้อมตามประกาศข้อ 6.3 <span class="muted">§6.3 readiness reference</span></label>
+                  <select id="f-ref_status" data-grant="ref_status"></select>
+                </div>
+                <div class="field">
+                  <label for="f-ref_note">หมายเหตุ <span class="muted">Note</span></label>
+                  <input id="f-ref_note" type="text" data-grant="ref_note" maxlength="140" autocomplete="off">
+                </div>
+              </div>
+              <p class="note note--info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>ร่างข้อมูลสำหรับข้อเสนอโครงการเท่านั้น ไม่ใช่ผลประเมินตามประกาศข้อ 6.3</p>
+            </div>
+          </section>
+
+          <!-- 3. Disqualifiers -->
+          <section class="panel" aria-labelledby="h-dq">
+            <header class="panel__head">
+              <span class="step-no" aria-hidden="true">2</span>
+              <div>
+                <h2 id="h-dq">เงื่อนไขตัดสิทธิ์ <span class="h-en">Intake disqualifiers</span></h2>
+                <p class="panel__desc">ตรวจก่อนให้คะแนน — ข้อที่บังคับใช้แล้ว “ติดเงื่อนไข” = แดงทันที · “ยังไม่ทราบ” = ผลเบื้องต้น (ข้อ PMU-B จะเป็น N/A เมื่ออยู่ในโหมด aim)</p>
+              </div>
+            </header>
+            <div class="check-list" id="dq-list"></div>
+          </section>
+
+          <!-- 4. Scoring rubric -->
+          <section class="panel" aria-labelledby="h-dims">
+            <header class="panel__head">
+              <span class="step-no" aria-hidden="true">3</span>
+              <div>
+                <h2 id="h-dims">ให้คะแนน 6 มิติ (0–4) <span class="h-en">Anchored scoring rubric</span></h2>
+                <p class="panel__desc">เกณฑ์ขั้นต่ำ (floor) = 2 · พร้อมนำร่อง = 3 · คะแนน 3–4 ต้องมีหลักฐานที่ไม่ใช่การสัมภาษณ์อย่างน้อย 1 รายการ</p>
+              </div>
+            </header>
+            <div class="dim-list" id="dim-list"></div>
+          </section>
+
+          <!-- 5. Caps -->
+          <section class="panel" aria-labelledby="h-caps">
+            <header class="panel__head">
+              <span class="step-no" aria-hidden="true">4</span>
+              <div>
+                <h2 id="h-caps">เงื่อนไขจำกัด <span class="h-en">Caps</span></h2>
+                <p class="panel__desc">ถ้าผลเป็นเขียว (เข้ม/อ่อน) แต่มีข้อใด “ติดเงื่อนไข” หรือ “ยังไม่ทราบ” ผลจะถูกจำกัดเป็นเหลือง</p>
+              </div>
+            </header>
+            <div class="check-list" id="cap-list"></div>
+          </section>
+
+          <!-- 6. Remediation -->
+          <section class="panel" aria-labelledby="h-rem">
+            <header class="panel__head">
+              <span class="step-no" aria-hidden="true">5</span>
+              <div>
+                <h2 id="h-rem">แผนดำเนินการ / ข้อเฝ้าระวัง <span class="h-en">Remediation actions</span></h2>
+                <p class="panel__desc">เชื่อมแต่ละรายการกับมิติหรือเงื่อนไข · การ์ด A4 แสดงสูงสุด 3 รายการแรก</p>
+              </div>
+            </header>
+            <div class="rem-list" id="rem-list"></div>
+            <div class="rem-actions">
+              <button type="button" class="btn btn--ghost" id="rem-add">
+                <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มรายการ <span class="muted">Add</span>
+              </button>
+              <button type="button" class="btn btn--ghost" id="rem-from-gaps">
+                <svg class="ic" aria-hidden="true"><use href="#i-wand"/></svg>สร้างจากจุดต้องพัฒนา <span class="muted">From gaps</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Live summary -->
+        <aside class="summary" aria-labelledby="h-summary">
+          <div class="summary__inner">
+            <h2 id="h-summary" class="summary__title">สรุปผลสด <span class="h-en">Live summary</span></h2>
+            <div id="summary" aria-live="polite" aria-atomic="true"></div>
+            <a class="btn btn--primary btn--block" href="#card">
+              <svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>ดูการ์ด A4 <span class="btn__en">Open scorecard</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Tablet compact bar (no live region; aria-live lives in #summary) -->
+      <div class="mini-bar" id="mini-bar" role="region" aria-label="สรุปผลย่อ / Compact summary"></div>
+    </section>
+
+    <!-- ================= VIEW 2: A4 SCORECARD ================= -->
+    <section id="view-card" class="view" aria-labelledby="h-card" data-view-panel="card" hidden>
+      <div class="card-toolbar">
+        <div class="card-toolbar__row">
+          <a class="btn btn--ghost" href="#input">
+            <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>กลับไปแก้ไขข้อมูล
+          </a>
+          <h1 id="h-card" tabindex="-1" class="card-toolbar__title">การ์ด A4 สำหรับเจ้าของโรงงาน <span class="h-en">1-page scorecard</span></h1>
+          <span class="grant-indicator" id="grant-indicator"></span>
+          <button type="button" class="btn btn--primary" id="print-btn">
+            <svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>พิมพ์ / บันทึก PDF (A4)
+          </button>
+        </div>
+        <div class="presetbar presetbar--card" role="group" aria-labelledby="preset-label-card">
+          <span class="presetbar__label" id="preset-label-card">สลับตัวอย่าง <span class="muted">Preset</span></span>
+          <div class="presetbar__btns" data-preset-host="card"></div>
+          <span class="modified-chip" data-modified hidden>แก้ไขจากตัวอย่างแล้ว · Edited</span>
+        </div>
+      </div>
+      <div class="a4-stage" id="a4-stage">
+        <div class="a4-scaler" id="a4-scaler">
+          <article class="a4" id="a4" aria-label="การ์ดความพร้อม AI ของโรงงาน (A4)"></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>IRIS brand tokens: <strong>PROVISIONAL</strong> (ไม่มี brandbook ทางการ) · สอดคล้อง Architecture <strong>v0.2 (schema v0.2.0)</strong>: เขียวเข้ม ≥ 87.5%, เขียวอ่อน 75.0–87.4%, เหลือง 50.0–74.9%, แดง &lt; 50.0% · การคัดกรองเบื้องต้นภายใน IRIS · ไม่ใช่การรับประกันผลลัพธ์ทางการเงิน</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
