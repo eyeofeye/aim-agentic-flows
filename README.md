@@ -5,6 +5,8 @@ Live: https://eyeofeye.github.io/aim-agentic-flows/
 - `index.html` + `AIM_Agentic_0N_*.html`: one animated run per solution (navy theme)
 - `electric/`: the same five pages in the Factory Energy AI "electric" look
 - `tv.html`: TV mode, plays all five solutions in a loop (press F for full screen)
+- `tools/readiness-card/`: AI Readiness for Factory Card — https://eyeofeye.github.io/aim-agentic-flows/tools/readiness-card/
+- `tools/process-diagnostic/`: Process Diagnostic Plan — https://eyeofeye.github.io/aim-agentic-flows/tools/process-diagnostic/
 - Example values come from the AIM demo, not measured results.
 
 ## Animation engine: Rust compiled to WebAssembly
